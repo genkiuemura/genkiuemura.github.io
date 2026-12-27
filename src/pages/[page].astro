@@ -73,8 +73,16 @@ const page=bib?bib.title:post?post.title:text?.title||nav.find(n=>n[0]===id)?.[1
 
 
 const featured=[['真理・存在・意識','フッサール『論理学研究』を読む','単著','知泉書館','2017','https://www.chisen.co.jp/search/view/1105'],['現代現象学','経験から始める哲学入門','共編著','新曜社','2017','https://www.shin-yo-sha.co.jp/book/b455473.html'],['『改造』論文集成','革新の現象学と倫理学','共訳','フッサール著、講談社学術文庫','2025','https://www.kodansha.co.jp/book/products/0000409537']]
+// XやFacebookに貼ったときに出る題名・説明・画像。説明は「目次での説明」を使い、ないページはトップページの紹介の一文目にする。
+const site='https://genkiuemura.github.io/'
+const intro=section('トップページ','紹介').split('。')[0]+'。'
+const share={
+ title:en?(enPub?'Publications in Western languages | Genki UEMURA':'Genki UEMURA'):home?'植村玄輝 ｜ Genki UEMURA':page+' ｜ 植村玄輝',
+ note:en?section('英語ページ','肩書き').trim():post?'研究日誌（'+day(post.date)+'）':(file&&doc(file).info['目次での説明'])||intro,
+ url:site+(home?'':id+'.html')
+}
 ---
-<!doctype html><html lang={en?'en':'ja'}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{home?'植村玄輝 ｜ Genki UEMURA':page+' ｜ 植村玄輝'}</title><link rel="icon" href="./mark.svg"/><style is:inline set:html={css}></style><script is:inline>
+<!doctype html><html lang={en?'en':'ja'}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{home?'植村玄輝 ｜ Genki UEMURA':page+' ｜ 植村玄輝'}</title><meta property="og:type" content={home?'website':'article'}/><meta property="og:site_name" content="植村玄輝"/><meta property="og:title" content={share.title}/><meta property="og:description" content={share.note}/><meta property="og:url" content={share.url}/><meta property="og:image" content={site+'ogp.jpg'}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="海の写真に、植村 玄輝 Genki UEMURA の名前"/><meta name="twitter:card" content="summary_large_image"/><link rel="icon" href="./mark.svg"/><style is:inline set:html={css}></style><script is:inline>
 (()=>{
  const root=document.documentElement, system=matchMedia('(prefers-color-scheme: dark)');
  let choice;
