@@ -1,7 +1,7 @@
  :root{
  --navy:#192d29;--red:#226553;--paper:#fcfcf9;--line:#c7d1ca;--muted:#50625c;--tint:#eef3ef;--edge:#75837d;
  color-scheme:light;
- --sans:Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:var(--navy);background:var(--paper);font:17px/1.95 Georgia,"Yu Mincho",YuMincho,"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+ --sans:Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:var(--navy);background:var(--paper);font:17px/1.95 "Times New Roman",Times,"Yu Mincho",YuMincho,"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
 [data-theme=dark]{
  color-scheme:dark;--navy:#f0f3ef;--red:#9addc4;--paper:#141b1a;--line:#445752;--muted:#b9ccc5;--tint:#1e2a27;--edge:#899f97
 }
@@ -18,7 +18,7 @@ header,footer,.hero{border-bottom:1px solid var(--line)}.bar,.brand,nav,.buttons
 .intro{padding:12px 0}.intro p:not(.eyebrow){font-size:clamp(15px,1.16vw,18px);text-wrap:pretty}
 .intro p:not(.mail) a{color:var(--red);text-decoration:underline;text-underline-offset:4px}.intro p:not(.mail) a:hover{text-decoration-thickness:2px}
 .eyebrow{font:600 11px/1.6 var(--sans);letter-spacing:.19em;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:13px}.eyebrow:before{content:'';width:29px;height:1px;background:currentColor}
-h1,h2,h3{font-weight:500;line-height:1.5}.intro h1{font-size:clamp(54px,5vw,85px);letter-spacing:.105em;margin:0 0 4px;line-height:1.3}.roman{font-size:clamp(29px,2.55vw,41px);color:var(--red);font-style:italic;line-height:1.32;letter-spacing:.02em}
+h1,h2,h3{font-weight:500;line-height:1.5}.intro{--name:clamp(54px,5vw,85px)}.intro h1{font-size:var(--name);letter-spacing:.105em;margin:0 0 4px;line-height:1.3}/* 漢字の名前と左右の端がそろう大きさ。書体を替えたら測り直す */.roman{font-size:calc(var(--name)*.6549);margin-left:-.0403em;white-space:nowrap;color:var(--red);font-style:italic;line-height:1.32;letter-spacing:.04em}
 .aff{margin:29px 0 8px;font:500 15px/1.8 var(--sans)}.buttons{margin-top:30px;gap:30px}.primary{display:flex;align-items:center;gap:22px;background:var(--red);padding:12px 22px;color:var(--paper);border-radius:2px}.primary span{font-size:19px;line-height:1}.primary:hover{color:var(--paper);background:var(--navy)}.buttons a+a,.head a,.text{border-bottom:1px solid var(--edge);padding-bottom:3px}
 .section{padding:54px 0 68px}.head{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:32px}h2{font-size:28px;letter-spacing:.055em}em{font-size:17px;letter-spacing:.015em;color:var(--red);margin-left:14px}
 
@@ -46,7 +46,7 @@ footer{border-top:1px solid var(--line)}footer .wrap{padding:32px 0;gap:24px;fle
  .books{display:block}.book,.book+.book{padding:16px 0;border:0}.book+.book{border-top:1px solid var(--line)}.book span{top:16px}
 }
 @media(max-width:740px){.bar{flex-wrap:wrap;height:auto;padding:13px 0 20px}.bar nav{order:3;width:100%;justify-content:space-between;margin-top:12px;font-size:14px;gap:4px}.brand img{width:29px;height:29px}.lang{margin-left:auto;border:none;padding:0}
-.intro h1{font-size:46px}.roman{font-size:26px}.aff{margin:18px 0 6px}.buttons{gap:18px;margin-top:21px;font-size:14px}.primary{padding:11px 14px;gap:9px}
+.intro{--name:46px}.aff{margin:18px 0 6px}.buttons{gap:18px;margin-top:21px;font-size:14px}.primary{padding:11px 14px;gap:9px}
 .section{padding:32px 0}.head{padding-bottom:14px;margin-bottom:8px}.head h2{font-size:21px}.head em{display:block;margin:5px 0 0;font-size:14px}.head a,footer a{font-size:13px}.book p{margin-bottom:4px}.inner{padding:45px 0 60px;font-size:16px}.inner h2,blockquote{font-size:21px}.lead,.inner h3{font-size:18px}.chapter{gap:13px}.filter{flex-wrap:wrap}.filter input{flex-basis:100%}.filter select{flex:1}.entry:not([hidden]){grid-template-columns:1fr;gap:6px}.entry small{display:inline;margin-left:12px}footer .wrap{gap:15px}footer b{width:100%}}
 @media(max-width:365px){.buttons{flex-wrap:wrap}.brand{gap:6px;font-size:19px}#theme{margin-left:4px}}
 .frame{overflow:hidden}.sakura{display:block;width:100%;aspect-ratio:2.1;object-fit:cover;object-position:center 67%;transform:rotate(-1.2deg) scale(1.04)}
@@ -95,7 +95,7 @@ article hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
 .inner .booktitle{margin-bottom:.4em;font-size:clamp(24px,4vw,43px)}
 .booktitle span{display:block;font-size:.59em;margin:.45em 0;line-height:1.65}
 .imprint{display:grid;gap:.65em;padding:1em 0;border-block:1px solid var(--line);font:15px/1.75 var(--sans)}
-.epigraph{text-align:right;margin:2.2em 0;font:italic 1em/1.6 Georgia,serif}
+.epigraph{text-align:right;margin:2.2em 0;font:italic 1em/1.6 "Times New Roman",Times,serif}
 .essay{line-height:2.05}
 .essay sup{line-height:0;margin-inline:.15em}
 .essay [id]{scroll-margin-top:5em}
