@@ -44,7 +44,7 @@ const options=[
  ['cat','種類',[...new Set(works.map(w=>w.cat))]],
  ['lang','言語',['日本語','英語','フランス語','イタリア語']],
  ['year','出版・発表年',[...new Set(works.map(w=>w.year))]],
- ['area','研究領域',['哲学史','現代哲学','方法論']]
+ ['area','研究領域',['哲学史','フッサール','初期現象学','日本の現象学','現代現象学','その他の現代哲学','方法論']]
 ] as const
 // 業績の *…* をイタリックにする。
 const cite=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*([^*]+)\*/g,'<i>$1</i>')
