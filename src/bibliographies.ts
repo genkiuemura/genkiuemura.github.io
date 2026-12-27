@@ -11,6 +11,8 @@ export const lists = [
   ['social-cognition','社会的認知'],
   ['wellbeing','福利・幸福の哲学'],
   ['phenomenology-ndl','国会図書館の個人送信で読める現象学関連文献'],
+  ['neokantian-ndl','国会図書館の個人送信で読める新カント派関連文献'],
+  ['brentano-ndl','国会図書館の個人送信で読めるブレンターノ学派関連文献'],
 ].map(([key,title])=>{
   const note=notes.find(n=>n.startsWith('- '+title+'：'))
   if(!note)throw Error(`「文献表」の「各分野の説明」に「- ${title}：説明」の行が必要です`)
