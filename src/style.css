@@ -1,7 +1,7 @@
  :root{
  --navy:#192d29;--red:#226553;--paper:#fcfcf9;--line:#c7d1ca;--muted:#50625c;--tint:#eef3ef;--edge:#75837d;
  color-scheme:light;
- --name-font:"Avenir Next",Avenir,"Segoe UI","Helvetica Neue",Arial,sans-serif;--sans:Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:var(--navy);background:var(--paper);font:17px/1.95 "Times New Roman",Times,"Yu Mincho",YuMincho,"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+ --name-font:"Avenir Next",Avenir,"Segoe UI","Helvetica Neue",Arial,sans-serif;--sans:"Avenir Next",Avenir,"Segoe UI","Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:var(--navy);background:var(--paper);font:17px/1.95 "Times New Roman",Times,"Yu Mincho",YuMincho,"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
 [data-theme=dark]{
  color-scheme:dark;--navy:#f0f3ef;--red:#9addc4;--paper:#141b1a;--line:#445752;--muted:#b9ccc5;--tint:#1e2a27;--edge:#899f97
 }
@@ -11,15 +11,28 @@
 [data-theme=dark] .sun{display:block}
 :focus-visible{outline:2px solid var(--red);outline-offset:4px}
 *{box-sizing:border-box}body,h1,h2,h3,p,blockquote{margin:0}a{color:inherit;text-decoration:none}a:hover,nav a[aria-current]{color:var(--red)}a:focus-visible{outline:2px solid var(--red)}.wrap{width:84%;max-width:1190px;margin:auto}
-header,footer,.hero{border-bottom:1px solid var(--line)}.bar,.brand,nav,.buttons,.head,.book,footer .wrap,.filter,.chapter{display:flex;align-items:center}.bar{height:88px}.brand{gap:13px;font-family:var(--name-font);font-size:23px;letter-spacing:.01em}.bar nav{margin-left:auto;gap:clamp(20px,3vw,46px)}nav,.lang,.buttons,.head a,small,footer a,.filter,button,input,select,#count,.topic a,.text{font:500 14px/1.6 var(--sans)}nav a{position:relative}nav a[aria-current]:after{content:'';position:absolute;background:var(--red);bottom:-9px;left:0;right:0;height:1px}.lang{border-left:1px solid var(--line);padding-left:28px;margin-left:30px;font-size:13px;letter-spacing:.08em}
+header,footer,.hero{border-bottom:1px solid var(--line)}.bar,.brand,nav,.head,.book,footer .wrap,.filter,.chapter{display:flex;align-items:center}.bar{height:88px}.brand{gap:13px;font-family:var(--name-font);font-size:23px;letter-spacing:.01em}.bar nav{margin-left:auto;gap:clamp(20px,3vw,46px)}nav,.lang,.head a,small,footer a,.filter,button,input,select,#count,.topic a,.text{font:500 14px/1.6 var(--sans)}nav a{position:relative}nav a[aria-current]:after{content:'';position:absolute;background:var(--red);bottom:-9px;left:0;right:0;height:1px}.lang{border-left:1px solid var(--line);padding-left:28px;margin-left:30px;font-size:13px;letter-spacing:.08em}
 
-.hero .wrap{padding:0 0 40px}.frame{position:relative}.credit{position:absolute;z-index:1;right:12px;bottom:8px;font:400 11px/1.4 var(--name-font);letter-spacing:.03em;color:#fff;opacity:.9;text-shadow:0 0 4px rgba(0,0,0,.75)}/* 名前を読みやすくするため、写真の左側を少し暗くする */.hero .frame:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,40,58,.38),rgba(14,40,58,0) 62%)}
-.campus{display:block;width:100%;aspect-ratio:2.6;max-height:620px;object-fit:cover;object-position:50% 62%}
-.intro{display:grid;grid-template-columns:1fr auto;column-gap:7%;padding-top:30px}.intro p:not(.eyebrow){font-size:clamp(15px,1.16vw,18px);text-wrap:pretty}
-.intro p:not(.mail) a{color:var(--red);text-decoration:underline;text-underline-offset:4px}.intro p:not(.mail) a:hover{text-decoration-thickness:2px}
+.frame{position:relative}.credit{position:absolute;z-index:1;right:12px;bottom:8px;font:400 11px/1.4 var(--name-font);letter-spacing:.03em;color:#fff;opacity:.9;text-shadow:0 0 4px rgba(0,0,0,.75)}
+/* トップページの上の部分。写真の空に名前を、海に肩書きと専門を重ねる。
+   写真が届くまでのあいだも白い文字が読めるように、写真の平均の色を下に敷いてある。
+   --hz は写真の上端から水平線までの高さ、--left は本文の左端、--name は漢字の名前の大きさ。写真の切り取りと文字の位置は、この三つで決まる */
+.hero{--name:clamp(56px,7vw,104px);--left:max(8vw,calc((100vw - 1190px)/2));--hz:min(19.3vw,334px);display:grid;grid-template-columns:minmax(0,1fr)}
+.hero .frame,.who{grid-area:1/1}.hero .frame{min-height:min(37vw,640px);background:#69899b}
+.campus{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% calc(var(--hz) - 44.3vw)}
+/* 白い文字を読みやすくするため、名前と文字のうしろを少し暗くする */
+.hero .frame:after{--end:calc(var(--left) + 4.4*var(--name));content:'';position:absolute;inset:0;background:radial-gradient(40vw 9.5vw at calc(var(--left) + 14vw) calc(var(--hz) + 5.7vw),rgba(6,28,42,.5),rgba(6,28,42,.4) 45%,rgba(6,28,42,0)),linear-gradient(90deg,rgba(14,40,58,.4),rgba(14,40,58,.33) var(--end),rgba(14,40,58,0) calc(var(--end) + 27vw))}
+.who{z-index:1;margin-left:max(8%,calc((100% - 1190px)/2));padding:calc(var(--hz) + min(1.1vw,20px)) 0 26px;color:#fff;pointer-events:none}.who>*{pointer-events:auto}
+/* --n は長いほうの行の字数。その行が名前と同じ幅になる */
+.field{max-width:max(calc(var(--name)*4.5),23em);font-size:clamp(16px,calc(var(--name)*4.385/var(--n)),23px);line-height:1.65}.field span{display:block}.field a{text-decoration:underline;text-underline-offset:4px}
+.go{display:flex;gap:26px;margin-top:6px;font:500 14px/1.5 var(--sans)}.go a{border-bottom:1px solid rgba(255,255,255,.7);padding-bottom:1px}.who a:hover{color:#fff;border-color:#fff}
+/* 写真の下の三つの欄。縦の線は「主な著書・訳書」とそろう */
+.desk{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;padding:28px 0 32px}.desk>div{padding-right:24px}.desk>div+div{border-left:1px solid var(--line);padding:0 0 0 9%}
+.desk h2{font:600 13px/1.6 var(--sans);letter-spacing:.12em;color:var(--red);margin-bottom:6px}.desk p{font-size:16px;line-height:1.85;text-wrap:pretty}.desk p+p{margin-top:.5em}
+.desk a{color:var(--red);text-decoration:underline;text-underline-offset:4px}.desk a:hover{text-decoration-thickness:2px}.desk .mail{margin:0;font:500 clamp(14px,1.02vw,15px)/2 var(--sans)}.desk .mail a{border:0}
 .eyebrow{font:600 11px/1.6 var(--sans);letter-spacing:.19em;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:13px}.eyebrow:before{content:'';width:29px;height:1px;background:currentColor}
-h1,h2,h3{font-weight:500;line-height:1.5}.plate{--name:clamp(56px,7vw,104px);position:absolute;z-index:1;left:max(8%,calc((100% - 1190px)/2));top:11%;color:#fff}.plate h1{font-size:var(--name);letter-spacing:.03em;word-spacing:.02em;margin:0;line-height:1.2}/* 漢字の名前と左右の端がそろう大きさ。書体を替えたら測り直す */.roman{font-family:var(--name-font);font-size:calc(var(--name)*0.5965);margin:-.1em 0 0;white-space:nowrap;line-height:1.2;letter-spacing:.02em}
-.aff{margin:0 0 8px;font:500 15px/1.8 var(--sans)}.buttons{gap:30px}.primary{display:flex;align-items:center;gap:22px;background:var(--red);padding:12px 22px;color:var(--paper);border-radius:2px}.primary span{font-size:19px;line-height:1}.primary:hover{color:var(--paper);background:var(--navy)}.buttons a+a,.head a,.text{border-bottom:1px solid var(--edge);padding-bottom:3px}
+h1,h2,h3{font-weight:500;line-height:1.5}.plate{position:absolute;z-index:1;left:max(8%,calc((100% - 1190px)/2));top:min(3.1vw,54px);color:#fff;text-shadow:0 0 .22em rgba(8,34,52,.38)}.plate h1{font-size:var(--name);letter-spacing:.03em;word-spacing:.02em;margin:0;line-height:1.2}/* 漢字の名前と左右の端がそろう大きさ。書体を替えたら測り直す */.roman{font-family:var(--name-font);font-size:calc(var(--name)*0.5965);margin:-.1em 0 0;white-space:nowrap;line-height:1.2;letter-spacing:.02em}
+.aff{margin:0 0 2px;font:500 15px/1.7 var(--sans);letter-spacing:.02em}.head a,.text{border-bottom:1px solid var(--edge);padding-bottom:3px}
 .section{padding:54px 0 68px}.head{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:32px}h2{font-size:28px;letter-spacing:.055em}em{font-size:17px;letter-spacing:.015em;color:var(--red);margin-left:14px}
 
 .books{display:grid;grid-template-columns:repeat(3,1fr);gap:3%}
@@ -36,20 +49,28 @@ blockquote{font-size:26px;margin-bottom:12px}.text{display:inline-block;margin-t
 footer{border-top:1px solid var(--line)}footer .wrap{padding:32px 0;gap:24px;flex-wrap:wrap}footer b{margin-right:auto;font-family:var(--name-font);font-weight:400;font-size:17px}footer .stats{flex-basis:100%;font-size:12px;opacity:.75}footer .stats a{font-size:inherit;text-decoration:underline}
 
 @media(max-width:1100px){
- .wrap{width:90%}.plate{left:5%}
- .buttons{gap:20px}.book+.book{padding-left:6%}
+ .wrap{width:90%}.hero{--left:5vw}.plate{left:5%}.who{margin-left:5%}
+ .book+.book{padding-left:6%}
 }
 @media(max-width:880px){
  .bar nav{gap:16px}.lang{padding-left:15px;margin-left:16px}.brand{font-size:19px}
- .intro{display:block}.buttons{margin-top:24px}
- .intro br{display:none}
  .books{display:block}.book,.book+.book{padding:16px 0;border:0}.book+.book{border-top:1px solid var(--line)}.book span{top:16px}
 }
 @media(max-width:740px){.bar{flex-wrap:wrap;height:auto;padding:13px 0 20px}.bar nav{order:3;width:100%;justify-content:space-between;margin-top:12px;font-size:14px;gap:4px}.brand img{width:29px;height:29px}.lang{margin-left:auto;border:none;padding:0}
-.plate{--name:clamp(44px,12.5vw,60px);left:5%;top:9%}.campus{aspect-ratio:1.45;object-position:42% 60%}.hero .wrap{padding:0 0 32px}.buttons{gap:18px;margin-top:21px;font-size:14px}.primary{padding:11px 14px;gap:9px}
 .section{padding:32px 0}.head{padding-bottom:14px;margin-bottom:8px}.head h2{font-size:21px}.head em{display:block;margin:5px 0 0;font-size:14px}.head a,footer a{font-size:13px}.book p{margin-bottom:4px}.inner{padding:45px 0 60px;font-size:16px}.inner h2,blockquote{font-size:21px}.lead,.inner h3{font-size:18px}.chapter{gap:13px}.filter{flex-wrap:wrap}.filter input{flex-basis:100%}.filter select{flex:1}.entry:not([hidden]){grid-template-columns:1fr;gap:6px}.entry small{display:inline;margin-left:12px}footer .wrap{gap:15px}footer b{width:100%}}
-@media(max-width:365px){.buttons{flex-wrap:wrap}.brand{gap:6px;font-size:17px}#theme{margin-left:4px}}
+@media(max-width:365px){.brand{gap:6px;font-size:17px}#theme{margin-left:4px}}
 .frame{overflow:hidden}.sakura{display:block;width:100%;aspect-ratio:2.1;object-fit:cover;object-position:center 67%;transform:rotate(-1.2deg) scale(1.04)}
+
+@media(max-width:1180px){
+ .desk{display:block;padding:8px 0 10px}.desk>div,.desk>div+div{display:grid;grid-template-columns:5.2em 1fr;align-items:baseline;padding:13px 0;border:0}.desk>div+div{border-top:1px solid var(--line)}.desk h2{margin:0}
+}
+/* 狭い画面では、写真には名前だけを重ね、肩書きと専門は写真の下に出す */
+@media(max-width:800px){
+ .hero{--name:clamp(44px,12.5vw,60px);display:block}.hero .frame{min-height:0}.campus{position:static;display:block;height:auto;aspect-ratio:1.45;object-position:42% 60%}.plate{top:9%}
+ .hero .frame:after{background:linear-gradient(90deg,rgba(14,40,58,.38),rgba(14,40,58,0) 62%)}
+ .who{width:90%;margin:auto;padding:20px 0 16px;color:inherit}.field{max-width:none;font-size:min(17px,4.05vw);line-height:1.8}.go{margin-top:8px}.who a,.who a:hover{color:var(--red);border-color:currentColor}
+ .desk{border-top:1px solid var(--line);padding:2px 0 8px}.desk>div,.desk>div+div{grid-template-columns:54px 1fr}.desk p{font-size:15px;text-wrap:wrap}.desk .mail{font-size:min(14px,3.6vw)}
+}
 
 .tint .text{margin:0 0 10px}.tint .head a{font-size:24px;border:none}
 #graduate{scroll-margin-top:3em}
@@ -61,7 +82,7 @@ footer{border-top:1px solid var(--line)}footer .wrap{padding:32px 0;gap:24px;fle
 
 .bar nav{gap:clamp(14px,2vw,35px)}
 .notes>a,.jump{display:flex;gap:1.8em;align-items:baseline;padding:.5em 0}
-.notes small{flex:none;font-variant-numeric:tabular-nums}.notes .kind{display:inline-block;min-width:4.6em;margin-left:1.4em;color:var(--red)}
+.notes small{flex:none;font-variant-numeric:tabular-nums}.notes .kind{display:inline-block;min-width:6.4em;margin-left:1.4em;color:var(--red)}
 .jump{flex-wrap:wrap;margin-bottom:1.1em;font:15px var(--sans)}
 #undergraduate{border-top:1px solid var(--line);scroll-margin-top:2em}
 article hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
@@ -73,6 +94,12 @@ article hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
  .bar{flex-wrap:wrap;height:auto;padding:13px 0 20px}
  .bar nav{order:3;width:100%;justify-content:space-between;margin-top:12px;gap:6px}
  .lang{margin-left:auto}
+}
+/* 英語のメニューは幅をとるので、早めに二段にする */
+@media(min-width:991px) and (max-width:1230px){
+ :lang(en) .bar{flex-wrap:wrap;height:auto;padding:13px 0 20px}
+ :lang(en) .bar nav{order:3;width:100%;justify-content:space-between;margin-top:12px;gap:6px}
+ :lang(en) .lang{margin-left:auto}
 }
 @media(max-width:800px){
  .filter{grid-template-columns:repeat(4,1fr)}
@@ -171,7 +198,7 @@ p .tag{margin:0 .2em}
 .inner>article [id]{scroll-margin-top:2em}
 
 /* 現代現象学の学習資料。スマホでは字下げを浅くする */
-.topic p a{display:inline;margin:0;font:inherit}
+.topic p a,.topic li a{display:inline;margin:0;font:inherit}
 .phen-list{margin-bottom:40px}
 .phen-list em{flex:none;white-space:nowrap}
 .phen h3{line-height:1.6}
@@ -179,6 +206,11 @@ p .tag{margin:0 .2em}
 .phen-toc summary{cursor:pointer;padding:.3em 0;color:var(--red)}
 .phen-toc ol{margin:.3em 0 .6em;padding-left:1.6em}
 .phen-toc li{padding:.3em 0}
+.phen-toc .plain{list-style:none;padding-left:0}
+.bib-usage{margin-bottom:24px}.bib-usage ul{padding-left:1.25em}
+#bib-filter{scroll-margin-top:16px}
+.to-filter:not([hidden]){position:fixed;z-index:2;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));padding:9px 15px;background:var(--red);border-radius:2px;font:500 14px/1.6 var(--sans)}.inner a.to-filter{color:var(--paper);text-decoration:none}
+@media print{.to-filter{display:none!important}}
 .phen li>ul,.phen li>ol{padding-left:1.1em}
 .phen li p{margin-bottom:.4em}
 .phen blockquote :is(ul,ol){margin:.4em 0}

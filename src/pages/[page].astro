@@ -22,9 +22,14 @@ const phenAt=phenPages.findIndex(p=>p.k===id), phen=phenPages[phenAt]
 const phenToc:string[]=[]
 const phenBody=()=>html(titled(phen!.file).body).replace(/<h2>(.*?)<\/h2>/g,(_,t)=>{phenToc.push(t);return `<h2 id="s${phenToc.length}">${t}</h2>`})
 const phenHtml=phen?phenBody():''
+// 長いページの目次。見出し（##）から作る。
+const tocPages=['research','books','husserl-guide']
+const toc:{id:string,t:string}[]=[]
+const withToc=(s:string)=>tocPages.includes(id)?s.replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g,(_,k,t)=>{const i=k||'s'+(toc.length+1);toc.push({id:i,t:t.replace(/<[^>]+>/g,'')});return `<h2 id="${i}">${t}</h2>`}):s
 const files:Record<string,string>={research:'研究',publications:'業績',teaching:'授業',tips:'学びの手引き',books:'本の手に入れ方','husserl-guide':'フッサールをこれから読む人へ',phenomenology:'現代現象学の学習資料',hints:'大学生活と学びのヒント',seminar:'指導案内',supervised:'これまでの指導',book:'自著紹介',bibliography:'文献表',en:'英語ページ','publications-en':'欧語の業績'}
 const file=article?.file||phen?.file||files[id]
 const text=file?titled(file):undefined
+const longHtml=text&&(id==='research'||tipPages.includes(id))?withToc(html(text.body)):''
 const supervision=titled('指導案内')
 if(supervision.sections.length!==2)throw Error('「指導案内」の「## 」の見出しは、大学院進学とゼミの二つにしてください')
 const [graduate,undergraduate]=supervision.sections
@@ -75,7 +80,12 @@ const page=bib?bib.title:post?post.title:text?.title||nav.find(n=>n[0]===id)?.[1
 const featured=[['真理・存在・意識','フッサール『論理学研究』を読む','単著','知泉書館','2017','https://www.chisen.co.jp/search/view/1105'],['現代現象学','経験から始める哲学入門','共編著','新曜社','2017','https://www.shin-yo-sha.co.jp/book/b455473.html'],['『改造』論文集成','革新の現象学と倫理学','共訳','フッサール著、講談社学術文庫','2025','https://www.kodansha.co.jp/book/products/0000409537']]
 // XやFacebookに貼ったときに出る題名・説明・画像。説明は「目次での説明」を使い、ないページはトップページの紹介の一文目にする。
 const site='https://genkiuemura.github.io/'
-const intro=section('トップページ','紹介').split('。')[0]+'。'
+const field=section('トップページ','研究')
+const intro=field.split('。')[0]+'。'
+// トップページの写真に載せる研究の紹介。最初の「、」で改行する。長いほうの行が名前と同じ幅になるように、字数から字の大きさを決める（style.css の .field）。
+const cut=field.indexOf('、')+1
+const fieldRows=[field.slice(0,cut),field.slice(cut)].filter(Boolean)
+const fieldEm=Math.max(...fieldRows.map(row=>[...row.replace(/\[(.*?)\]\(.*?\)/g,'$1').replace(/[、。]$/,'')].reduce((n,c)=>n+(c<'\u2000'?.5:1),.45)))
 const share={
  title:en?(enPub?'Publications in Western languages | Genki UEMURA':'Genki UEMURA'):home?'植村玄輝 ｜ Genki UEMURA':page+' ｜ 植村玄輝',
  note:en?section('英語ページ','肩書き').trim():post?'研究日誌（'+day(post.date)+'）':(file&&doc(file).info['目次での説明'])||intro,
@@ -101,24 +111,27 @@ const share={
 })();
 </script></head>
 <body>
-<header><div class="wrap bar"><a class="brand" href="./index.html"><img src="./mark.svg" width="36" height="36" alt=""/>Genki UEMURA</a>
+<header><div class="wrap bar"><a class="brand" href="./index.html" aria-label={home?'Genki UEMURA':undefined}><img src="./mark.svg" width="36" height="36" alt=""/>{!home&&'Genki UEMURA'}</a>
 <nav>{nav.map(([url,t])=><a href={en&&url==='publications'?'./publications-en.html':'./'+url+'.html'} aria-current={(enPub?'publications':bib||id==='bibliography'?'seminar':post?'journal':article||id==='supervised'?'seminar':id==='book'?'research':phen||teachingPages.includes(id)?'teaching':tipPages.includes(id)?'tips':id)===url?'page':undefined}>{en?navEn[url]:t}</a>)}</nav><a class="lang" href={enPub?'./publications.html':id==='publications'?'./publications-en.html':en?'./index.html':'./en.html'}>{en?'日本語':'EN'}</a>
 <button id="theme" aria-label={en?'Switch color theme':'明暗を切り替える'}><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button></div></header>
 <main>
-{home?<><section class="hero"><div class="frame"><img class="campus" src="./sea.jpg" alt="陽の光が差す穏やかな海に浮かぶ島々" fetchpriority="high"/><div class="plate"><h1>植村 玄輝</h1><div class="roman">Genki UEMURA</div></div><small class="credit">© Genki UEMURA</small></div>
-<div class="wrap"><div class="intro"><div>
+{home?<><section class="hero"><div class="frame"><img class="campus" src="./sea.jpg" srcset="./sea.jpg 1824w, ./sea-large.jpg 3200w" sizes="100vw" alt="陽の光が差す穏やかな海に浮かぶ島々" fetchpriority="high"/><div class="plate"><h1>植村 玄輝</h1><div class="roman">Genki UEMURA</div></div><small class="credit">© Genki UEMURA</small></div>
+<div class="who" style={'--n:'+fieldEm}>
 <p class="aff" set:html={inline(section('トップページ','所属'))}/>
-<Fragment set:html={html(section('トップページ','紹介'))}/>
-</div><div>
-<div class="buttons"><a class="primary" href="./research.html">研究について <span>→</span></a><a href={map}>researchmap ↗</a></div>
-<p class="mail">連絡先　<a id="mail" href="#mail" title="押すとメールソフトが開きます">uemurag（アットマーク）okayama-u.ac.jp</a></p>
+<p class="field">{fieldRows.map(row=><span set:html={inline(row)}/>)}</p>
+<p class="go"><a href="./research.html">研究について →</a><a href={map}>researchmap ↗</a></p>
+</div>
+<div class="wrap desk">
+{['教育','指導'].map(t=><div><h2>{t}</h2><div set:html={html(section('トップページ',t))}/></div>)}
+<div><h2>連絡先</h2><p class="mail"><a id="mail" href="#mail" title="押すとメールソフトが開きます">uemurag（アットマーク）okayama-u.ac.jp</a></p>
 <script is:inline>
 document.getElementById('mail').onclick=event=>{
  event.preventDefault();
  location.href=['mail','to:'].join('')+event.currentTarget.textContent.trim().replace('（アットマーク）',String.fromCharCode(64));
 };
 </script>
-</div></div></div></section>
+</div>
+</div></section>
 <section class="wrap section"><div class="head"><h2>主な著書・訳書 <em>Selected Books</em></h2><a href="./publications.html">業績一覧へ　→</a></div>
 <div class="books">{featured.map(([title,sub,role,pub,year,url],i)=><div class="book"><a href={url} class="publisher"><small>{year}　 /　{role}</small><h3>{title}</h3><p>{sub}</p><small>{pub}</small><span aria-hidden="true">↗</span></a>{i===0&&<a class="readbook" href="./book.html">自著紹介を読む →</a>}{i===1&&<a class="readbook" href="./phenomenology.html">学習資料を読む →</a>}</div>)}</div></section>
 <section class="wrap section notes"><div class="head"><h2>新着記事 <em>What’s New</em></h2><a href={journal}>研究日誌の全記事へ →</a></div>
@@ -184,7 +197,7 @@ apply(false)
 <div class="diary-end"><a href={journal}>研究日誌の一覧</a><a href={'https://uemurag.hatenablog.jp/entry/'+post.path}>はてなブログの元記事 ↗</a></div>
 <div class="neighbors">{[position+1,position-1].map((i,k)=>posts[i]?<a href={postLink(posts[i])}><small>{k?'新しい記事 →':'← 古い記事'}</small>{posts[i].title}</a>:<span/>)}</div>
 </>}
-{id==='research'&&<article set:html={html(text!.body)}/>}
+{id==='research'&&<>{toc.length>0&&<details class="phen-toc"><summary>目次</summary><ol class="plain">{toc.map(h=><li><a href={'#'+h.id} set:html={h.t}/></li>)}</ol></details>}<article set:html={longHtml}/></>}
 {id==='publications'&&<><Fragment set:html={html(text!.body)}/>
 <form class="filter" role="search">
 {options.map(([key,title,items])=><label>{title}<select id={key}><option value="">すべて</option>{key==='cat'&&<option value="-口頭翻訳">発表・コメント・翻訳を除く</option>}{items.map(t=><option>{t}</option>)}</select></label>)}
@@ -225,7 +238,7 @@ filter()
 </script></>}
 {id==='teaching'&&<><div class="lead" set:html={html(text!.lead)}/>{text!.sections.map(s=><div class="topic"><h2>{s.title}</h2><Fragment set:html={html(s.body)}/></div>)}<a href="./seminar.html">植村ゼミと卒論指導について →</a></>}
 {id==='tips'&&<><div class="tips" set:html={html(text!.body)}/>{tipPages.map(k=><a class="chapter" href={'./'+k+'.html'}><div><h3>{info(files[k],'目次での題名')}{info(files[k],'目次での説明').startsWith('岡大生向け')&&<span class="tag">岡大</span>}</h3>{info(files[k],'目次での説明').replace(/^岡大生向け。/,'')}</div><span>→</span></a>)}<p></p><p>卒論の進め方については、<a href="./seminar.html#undergraduate">植村ゼミと卒論指導</a>の資料をどうぞ。</p></>}
-{tipPages.includes(id)&&<><a href="./tips.html">← 学びの手引き</a><article class="hints tips" set:html={html(text!.body)}/><a href="./tips.html">← 学びの手引きに戻る</a></>}
+{tipPages.includes(id)&&<><a href="./tips.html">← 学びの手引き</a>{toc.length>0&&<details class="phen-toc"><summary>目次</summary><ol class="plain">{toc.map(h=><li><a href={'#'+h.id} set:html={h.t}/></li>)}</ol></details>}<article class="hints tips" set:html={longHtml}/><a href="./tips.html">← 学びの手引きに戻る</a></>}
 {id==='phenomenology'&&<><a href="./teaching.html">← 授業</a><article set:html={html(text!.body)}/><div class="phen-list">{phenPages.map((p,i)=><a class="chapter" href={'./'+p.k+'.html'}><em>0{i+1}</em><div><h3>{p.title}</h3>{p.note}</div><span>→</span></a>)}</div><a href="./teaching.html">← 授業に戻る</a></>}
 {phen&&<><a href="./phenomenology.html">← 現代現象学の学習資料</a><details class="phen-toc"><summary>目次</summary><ol>{phenToc.map((t,i)=><li><a href={'#s'+(i+1)} set:html={t}/></li>)}</ol></details><article class="phen" set:html={phenHtml}/>
 <div class="neighbors">{[phenAt-1,phenAt+1].map((i,k)=>phenPages[i]?<a href={'./'+phenPages[i].k+'.html'}><small>{k?'次の資料 →':'← 前の資料'}</small>{phenPages[i].title}</a>:<span/>)}</div>
