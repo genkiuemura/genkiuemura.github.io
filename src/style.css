@@ -59,7 +59,7 @@ footer{border-top:1px solid var(--line)}footer .wrap{padding:32px 0;gap:24px;fle
 @media(max-width:740px){.bar{flex-wrap:wrap;height:auto;padding:13px 0 20px}.bar nav{order:3;width:100%;justify-content:space-between;margin-top:12px;font-size:14px;gap:4px}.brand img{width:29px;height:29px}.lang{margin-left:auto;border:none;padding:0}
 .section{padding:32px 0}.head{padding-bottom:14px;margin-bottom:8px}.head h2{font-size:21px}.head em{display:block;margin:5px 0 0;font-size:14px}.head a,footer a{font-size:13px}.book p{margin-bottom:4px}.inner{padding:45px 0 60px;font-size:16px}.inner h2,blockquote{font-size:21px}.lead,.inner h3{font-size:18px}.chapter{gap:13px}.filter{flex-wrap:wrap}.filter input{flex-basis:100%}.filter select{flex:1}.entry:not([hidden]){grid-template-columns:1fr;gap:6px}.entry small{display:inline;margin-left:12px}footer .wrap{gap:15px}footer b{width:100%}}
 @media(max-width:365px){.brand{gap:6px;font-size:17px}#theme{margin-left:4px}}
-.frame{overflow:hidden}.board{max-width:680px;margin:28px 0 36px}.board img{display:block;width:100%;height:auto}.board figcaption{margin-top:8px;font:14px/1.6 var(--sans);color:var(--muted)}.sakura{display:block;width:100%;aspect-ratio:2.1;object-fit:cover;object-position:center 67%;transform:rotate(-1.2deg) scale(1.04)}
+.frame{overflow:hidden}.board{margin:28px 0 36px}.board img{display:block;width:100%;height:auto;aspect-ratio:2.1;object-fit:cover;object-position:center 7%}.board figcaption{margin-top:8px;font:14px/1.6 var(--sans);color:var(--muted)}.sakura{display:block;width:100%;aspect-ratio:2.1;object-fit:cover;object-position:center 67%;transform:rotate(-1.2deg) scale(1.04)}
 
 @media(max-width:1180px){
  .desk{display:block;padding:8px 0 10px}.desk>div,.desk>div+div{display:grid;grid-template-columns:184px 1fr;align-items:baseline;padding:13px 0;border:0}.desk>div+div{border-top:1px solid var(--line)}.desk h2{margin:0}
@@ -75,7 +75,7 @@ footer{border-top:1px solid var(--line)}footer .wrap{padding:32px 0;gap:24px;fle
 .tint .text{margin:0 0 10px}.tint .head a{font-size:24px;border:none}
 #graduate{scroll-margin-top:3em}
 @media(max-width:740px){
- .sakura{aspect-ratio:1.42}
+ .sakura,.board img{aspect-ratio:1.42}
  .tint .head h2{font-size:clamp(17px,5vw,21px)}
  .tint .text{display:table;margin:18px 0}
 }
