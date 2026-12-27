@@ -6,7 +6,7 @@ import works from '../content/works.json'
 import { html, inline, doc, titled, section, info } from '../text'
 import css from '../style.css?raw'
 export function getStaticPaths(){
- return ['index','research','publications','teaching','tips','books','husserl-guide','phenomenology','phen-experience','phen-features','phen-others','phen-intentionality','phen-value','phen-metaphysics','hints','seminar','en','publications-en','book','principles','guide','thesis','roadmap','journal','bibliography',...lists.map(l=>l.slug),...posts.map(p=>p.id)].map(page=>({params:{page}}))
+ return ['index','research','publications','teaching','tips','books','husserl-guide','phenomenology','phen-experience','phen-features','phen-others','phen-intentionality','phen-value','phen-metaphysics','hints','seminar','supervised','en','publications-en','book','principles','guide','thesis','roadmap','journal','bibliography',...lists.map(l=>l.slug),...posts.map(p=>p.id)].map(page=>({params:{page}}))
 }
 const id=Astro.params.page!,home=id==='index',enPub=id==='publications-en',en=id==='en'||enPub
 const map='https://researchmap.jp/uemurag', uni='https://www.let.okayama-u.ac.jp/staff-list/uemurag/'
@@ -22,7 +22,7 @@ const phenAt=phenPages.findIndex(p=>p.k===id), phen=phenPages[phenAt]
 const phenToc:string[]=[]
 const phenBody=()=>html(titled(phen!.file).body).replace(/<h2>(.*?)<\/h2>/g,(_,t)=>{phenToc.push(t);return `<h2 id="s${phenToc.length}">${t}</h2>`})
 const phenHtml=phen?phenBody():''
-const files:Record<string,string>={research:'研究',publications:'業績',teaching:'授業',tips:'学びの手引き',books:'本の手に入れ方','husserl-guide':'フッサールをこれから読む人へ',phenomenology:'現代現象学の学習資料',hints:'大学生活と学びのヒント',seminar:'指導案内',book:'自著紹介',bibliography:'文献表',en:'英語ページ','publications-en':'欧語の業績'}
+const files:Record<string,string>={research:'研究',publications:'業績',teaching:'授業',tips:'学びの手引き',books:'本の手に入れ方','husserl-guide':'フッサールをこれから読む人へ',phenomenology:'現代現象学の学習資料',hints:'大学生活と学びのヒント',seminar:'指導案内',supervised:'これまでの指導',book:'自著紹介',bibliography:'文献表',en:'英語ページ','publications-en':'欧語の業績'}
 const file=article?.file||phen?.file||files[id]
 const text=file?titled(file):undefined
 const supervision=titled('指導案内')
@@ -102,7 +102,7 @@ const share={
 </script></head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="./index.html"><img src="./mark.svg" width="36" height="36" alt=""/>Genki UEMURA</a>
-<nav>{nav.map(([url,t])=><a href={en&&url==='publications'?'./publications-en.html':'./'+url+'.html'} aria-current={(enPub?'publications':bib||id==='bibliography'?'seminar':post?'journal':article?'seminar':id==='book'?'research':phen||teachingPages.includes(id)?'teaching':tipPages.includes(id)?'tips':id)===url?'page':undefined}>{en?navEn[url]:t}</a>)}</nav><a class="lang" href={enPub?'./publications.html':id==='publications'?'./publications-en.html':en?'./index.html':'./en.html'}>{en?'日本語':'EN'}</a>
+<nav>{nav.map(([url,t])=><a href={en&&url==='publications'?'./publications-en.html':'./'+url+'.html'} aria-current={(enPub?'publications':bib||id==='bibliography'?'seminar':post?'journal':article||id==='supervised'?'seminar':id==='book'?'research':phen||teachingPages.includes(id)?'teaching':tipPages.includes(id)?'tips':id)===url?'page':undefined}>{en?navEn[url]:t}</a>)}</nav><a class="lang" href={enPub?'./publications.html':id==='publications'?'./publications-en.html':en?'./index.html':'./en.html'}>{en?'日本語':'EN'}</a>
 <button id="theme" aria-label={en?'Switch color theme':'明暗を切り替える'}><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button></div></header>
 <main>
 {home?<><section class="hero"><div class="frame"><img class="campus" src="./sea.jpg" alt="陽の光が差す穏やかな海に浮かぶ島々" fetchpriority="high"/><div class="plate"><h1>植村 玄輝</h1><div class="roman">Genki UEMURA</div></div><small class="credit">© Genki UEMURA</small></div>
@@ -133,7 +133,7 @@ document.getElementById('mail').onclick=event=>{
 <a href="./uemura-2018.pdf" download="uemura-2018.pdf">原版PDFをダウンロード（5頁）</a></div>
 <article class="essay" set:html={html(text!.body)}/>
 <div class="jump"><a href="./research.html">← 研究紹介</a><a href="https://www.chisen.co.jp/search/view/1105">知泉書館の書籍ページ ↗</a></div>
-</>:<>{bib?<p class="eyebrow"><a href="./bibliography.html">日本語文献表</a></p>:post?<p class="eyebrow"><a href={journal}>研究日誌</a><time datetime={post.date}>{day(post.date)}</time></p>:<p class="eyebrow">{article?'Seminar　/　0'+(articles.indexOf(article)+1):phen?'現代現象学　/　0'+(phenAt+1):teachingPages.includes(id)?'Teaching':id==='tips'||tipPages.includes(id)?'Study guide':id==='seminar'?'Supervision':id==='en'?'Philosophy · Okayama University':enPub?'Publications':id}</p>}
+</>:<>{bib?<p class="eyebrow"><a href="./bibliography.html">日本語文献表</a></p>:post?<p class="eyebrow"><a href={journal}>研究日誌</a><time datetime={post.date}>{day(post.date)}</time></p>:<p class="eyebrow">{article?'Seminar　/　0'+(articles.indexOf(article)+1):phen?'現代現象学　/　0'+(phenAt+1):teachingPages.includes(id)?'Teaching':id==='tips'||tipPages.includes(id)?'Study guide':id==='seminar'||id==='supervised'?'Supervision':id==='en'?'Philosophy · Okayama University':enPub?'Publications':id}</p>}
 <h1>{page}</h1></>}
 {(bib||id==='bibliography')&&<Bibliography id={id}/>}
 {id==='journal'&&<>
@@ -233,6 +233,7 @@ filter()
 {id==='seminar'&&<><div class="jump"><a href="./seminar.html#graduate">大学院進学 ↓</a><a href="./seminar.html#undergraduate">植村ゼミと卒論指導 ↓</a></div><div class="frame"><img class="sakura" src="./sakura.jpg" alt="満開の桜の下、芝生の上に並ぶテーブルと椅子"/><small class="credit">© Genki UEMURA</small></div><article id="graduate" set:html={html('## '+graduate.title+'\n\n'+graduate.body)}/>
 <section id="undergraduate"><h2>{undergraduate.title}</h2><Fragment set:html={html(undergraduate.body)}/>{articles.map((a,i)=><a class="chapter" href={'./'+a.k+'.html'}><em>0{i+1}</em><div><h3>{a.title}</h3>{a.note}</div><span>→</span></a>)}</section>
 <p><a href="./journal-20260527093621.html">パラグラフの組み立てを実例で考える（研究日誌） →</a></p></>}
+{id==='supervised'&&<><a href="./seminar.html">← 指導案内</a><article set:html={html(text!.body)}/><a href="./seminar.html">← 指導案内に戻る</a></>}
 {article&&<><a href="./seminar.html">← ゼミ資料の目次</a><article set:html={html(text!.body)}/><a href="./seminar.html">← ゼミ資料の目次に戻る</a></>}
 {enPub&&<><a href="./en.html">← Genki UEMURA</a><Fragment set:html={html(text!.body)}/>
 {westernGroups.map(([title,list],i)=>{const rows=list.map(w=><div class="entry"><aside>{w.year}{langEn[w.lang]&&<small>{langEn[w.lang]}</small>}</aside><div><Fragment set:html={refEn(w.ref)}/> {w.url&&<a href={w.url}>{w.url.includes('doi.org')?'DOI ↗':'Link ↗'}</a>}</div></div>);return i===2?<><h2>{title}</h2><details><summary>Show all {list.length}</summary>{rows}</details></>:<><h2>{title}</h2>{rows}</>})}
