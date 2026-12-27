@@ -69,7 +69,7 @@ footer{border-top:1px solid var(--line)}footer .wrap{padding:32px 0;gap:24px;fle
  .hero{--name:clamp(44px,12.5vw,60px);display:block}.hero .frame{min-height:0}.campus{position:static;display:block;height:auto;aspect-ratio:1.45;object-position:42% 60%}.plate{top:9%}
  .hero .frame:after{background:linear-gradient(90deg,rgba(14,40,58,.38),rgba(14,40,58,0) 62%)}
  .who{width:90%;margin:auto;padding:20px 0 16px;color:inherit}.field{max-width:none;font-size:min(17px,4.05vw);line-height:1.8}.go{margin-top:8px}.who a,.who a:hover{color:var(--red);border-color:currentColor}
- .desk{border-top:1px solid var(--line);padding:2px 0 8px}.desk>div,.desk>div+div{grid-template-columns:54px 1fr}.desk p{font-size:15px;text-wrap:wrap}.desk .mail{font-size:min(14px,3.6vw)}
+ .desk{border-top:1px solid var(--line);padding:2px 0 8px}.desk>div,.desk>div+div{grid-template-columns:68px 1fr}.desk p{font-size:15px;text-wrap:wrap}.desk .mail{font-size:min(14px,3.6vw)}
 }
 
 .tint .text{margin:0 0 10px}.tint .head a{font-size:24px;border:none}

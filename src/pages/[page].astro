@@ -128,7 +128,7 @@ const person=(home||id==='en')&&univ&&dept&&post0?JSON.stringify({'@context':'ht
 <p class="go"><a href="./research.html">研究について →</a><a href={map}>researchmap ↗</a></p>
 </div>
 <div class="wrap desk">
-{['教育','指導'].map(t=><div><h2>{t}</h2><div set:html={html(section('トップページ',t))}/></div>)}
+{['教育','研究指導'].map(t=><div><h2>{t}</h2><div set:html={html(section('トップページ',t))}/></div>)}
 <div><h2>連絡先</h2><p class="mail"><a id="mail" href="#mail" title="押すとメールソフトが開きます">uemurag（アットマーク）okayama-u.ac.jp</a></p>
 <script is:inline>
 document.getElementById('mail').onclick=event=>{
