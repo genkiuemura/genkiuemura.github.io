@@ -200,7 +200,7 @@ apply(false)
 {id==='research'&&<>{toc.length>0&&<details class="phen-toc"><summary>目次</summary><ol class="plain">{toc.map(h=><li><a href={'#'+h.id} set:html={h.t}/></li>)}</ol></details>}<article set:html={longHtml}/></>}
 {id==='publications'&&<><Fragment set:html={html(text!.body)}/>
 <form class="filter" role="search">
-{options.map(([key,title,items])=><label>{title}<select id={key}><option value="">すべて</option>{key==='cat'&&<option value="-口頭翻訳">発表・コメント・翻訳を除く</option>}{items.map(t=><option>{t}</option>)}</select></label>)}
+{options.map(([key,title,items])=><label>{title}<select id={key}><option value="">すべて</option>{key==='cat'&&<option value="-口頭翻訳">主な業績</option>}{items.map(t=><option>{t}</option>)}</select></label>)}
 <label>キーワード<input id="search" type="search" placeholder="題名・著者など"/></label>
 <button id="reset" type="reset">解除</button></form>
 <p id="count" aria-live="polite">{works.length} 件</p>{works.map(w=><div class="entry" data-cat={w.cat} data-year={w.year} data-lang={w.lang} data-area={w.areas.join(" ")}><aside>{w.year}<small>{w.cat}</small><small>{w.lang}</small></aside><div><Fragment set:html={cite(w.ref)}/> {w.url&&<a href={w.url}>{w.url==='./book.html'?'自著紹介を読む →':w.url.includes('doi.org')?'DOI ↗':/cir\.nii|hanmoto/.test(w.url)?'書誌 ↗':'掲載先 ↗'}</a>}</div></div>)}
