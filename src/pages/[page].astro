@@ -105,11 +105,11 @@ const share={
 <nav>{nav.map(([url,t])=><a href={en&&url==='publications'?'./publications-en.html':'./'+url+'.html'} aria-current={(enPub?'publications':bib||id==='bibliography'?'seminar':post?'journal':article?'seminar':id==='book'?'research':phen||teachingPages.includes(id)?'teaching':tipPages.includes(id)?'tips':id)===url?'page':undefined}>{en?navEn[url]:t}</a>)}</nav><a class="lang" href={enPub?'./publications.html':id==='publications'?'./publications-en.html':en?'./index.html':'./en.html'}>{en?'日本語':'EN'}</a>
 <button id="theme" aria-label={en?'Switch color theme':'明暗を切り替える'}><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button></div></header>
 <main>
-{home?<><section class="hero"><div class="wrap"><div class="intro">
-
-<h1>植村 玄輝</h1><div class="roman">Genki UEMURA</div>
+{home?<><section class="hero"><div class="frame"><img class="campus" src="./sea.jpg" alt="陽の光が差す穏やかな海に浮かぶ島々" fetchpriority="high"/><div class="plate"><h1>植村 玄輝</h1><div class="roman">Genki UEMURA</div></div><small class="credit">© Genki UEMURA</small></div>
+<div class="wrap"><div class="intro"><div>
 <p class="aff" set:html={inline(section('トップページ','所属'))}/>
 <Fragment set:html={html(section('トップページ','紹介'))}/>
+</div><div>
 <div class="buttons"><a class="primary" href="./research.html">研究について <span>→</span></a><a href={map}>researchmap ↗</a></div>
 <p class="mail">連絡先　<a id="mail" href="#mail" title="押すとメールソフトが開きます">uemurag（アットマーク）okayama-u.ac.jp</a></p>
 <script is:inline>
@@ -118,7 +118,7 @@ document.getElementById('mail').onclick=event=>{
  location.href=['mail','to:'].join('')+event.currentTarget.textContent.trim().replace('（アットマーク）',String.fromCharCode(64));
 };
 </script>
-</div><div class="frame"><img class="campus" src="./sea.jpg" alt="陽の光が差す穏やかな海に浮かぶ島々" fetchpriority="high"/></div></div></section>
+</div></div></div></section>
 <section class="wrap section"><div class="head"><h2>主な著書・訳書 <em>Selected Books</em></h2><a href="./publications.html">業績一覧へ　→</a></div>
 <div class="books">{featured.map(([title,sub,role,pub,year,url],i)=><div class="book"><a href={url} class="publisher"><small>{year}　 /　{role}</small><h3>{title}</h3><p>{sub}</p><small>{pub}</small><span aria-hidden="true">↗</span></a>{i===0&&<a class="readbook" href="./book.html">自著紹介を読む →</a>}{i===1&&<a class="readbook" href="./phenomenology.html">学習資料を読む →</a>}</div>)}</div></section>
 <section class="wrap section notes"><div class="head"><h2>新着記事 <em>What’s New</em></h2><a href={journal}>研究日誌の全記事へ →</a></div>
@@ -230,7 +230,7 @@ filter()
 {phen&&<><a href="./phenomenology.html">← 現代現象学の学習資料</a><details class="phen-toc"><summary>目次</summary><ol>{phenToc.map((t,i)=><li><a href={'#s'+(i+1)} set:html={t}/></li>)}</ol></details><article class="phen" set:html={phenHtml}/>
 <div class="neighbors">{[phenAt-1,phenAt+1].map((i,k)=>phenPages[i]?<a href={'./'+phenPages[i].k+'.html'}><small>{k?'次の資料 →':'← 前の資料'}</small>{phenPages[i].title}</a>:<span/>)}</div>
 <p></p><a href="./phenomenology.html">← 資料の一覧に戻る</a></>}
-{id==='seminar'&&<><div class="jump"><a href="./seminar.html#graduate">大学院進学 ↓</a><a href="./seminar.html#undergraduate">植村ゼミと卒論指導 ↓</a></div><div class="frame"><img class="sakura" src="./sakura.jpg" alt="満開の桜の下、芝生の上に並ぶテーブルと椅子"/></div><article id="graduate" set:html={html('## '+graduate.title+'\n\n'+graduate.body)}/>
+{id==='seminar'&&<><div class="jump"><a href="./seminar.html#graduate">大学院進学 ↓</a><a href="./seminar.html#undergraduate">植村ゼミと卒論指導 ↓</a></div><div class="frame"><img class="sakura" src="./sakura.jpg" alt="満開の桜の下、芝生の上に並ぶテーブルと椅子"/><small class="credit">© Genki UEMURA</small></div><article id="graduate" set:html={html('## '+graduate.title+'\n\n'+graduate.body)}/>
 <section id="undergraduate"><h2>{undergraduate.title}</h2><Fragment set:html={html(undergraduate.body)}/>{articles.map((a,i)=><a class="chapter" href={'./'+a.k+'.html'}><em>0{i+1}</em><div><h3>{a.title}</h3>{a.note}</div><span>→</span></a>)}</section>
 <p><a href="./journal-20260527093621.html">パラグラフの組み立てを実例で考える（研究日誌） →</a></p></>}
 {article&&<><a href="./seminar.html">← ゼミ資料の目次</a><article set:html={html(text!.body)}/><a href="./seminar.html">← ゼミ資料の目次に戻る</a></>}

@@ -13,13 +13,13 @@
 *{box-sizing:border-box}body,h1,h2,h3,p,blockquote{margin:0}a{color:inherit;text-decoration:none}a:hover,nav a[aria-current]{color:var(--red)}a:focus-visible{outline:2px solid var(--red)}.wrap{width:84%;max-width:1190px;margin:auto}
 header,footer,.hero{border-bottom:1px solid var(--line)}.bar,.brand,nav,.buttons,.head,.book,footer .wrap,.filter,.chapter{display:flex;align-items:center}.bar{height:88px}.brand{gap:13px;font-family:var(--name-font);font-size:23px;letter-spacing:.01em}.bar nav{margin-left:auto;gap:clamp(20px,3vw,46px)}nav,.lang,.buttons,.head a,small,footer a,.filter,button,input,select,#count,.topic a,.text{font:500 14px/1.6 var(--sans)}nav a{position:relative}nav a[aria-current]:after{content:'';position:absolute;background:var(--red);bottom:-9px;left:0;right:0;height:1px}.lang{border-left:1px solid var(--line);padding-left:28px;margin-left:30px;font-size:13px;letter-spacing:.08em}
 
-.hero .wrap{display:grid;grid-template-columns:40fr 56fr;gap:4%;align-items:center;padding:48px 0}
-.campus{display:block;width:100%;aspect-ratio:1824/1170;object-fit:cover;object-position:left top}
-.intro{padding:12px 0}.intro p:not(.eyebrow){font-size:clamp(15px,1.16vw,18px);text-wrap:pretty}
+.hero .wrap{padding:0 0 40px}.frame{position:relative}.credit{position:absolute;z-index:1;right:12px;bottom:8px;font:400 11px/1.4 var(--name-font);letter-spacing:.03em;color:#fff;opacity:.9;text-shadow:0 0 4px rgba(0,0,0,.75)}/* 名前を読みやすくするため、写真の左側を少し暗くする */.hero .frame:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,40,58,.38),rgba(14,40,58,0) 62%)}
+.campus{display:block;width:100%;aspect-ratio:2.6;max-height:620px;object-fit:cover;object-position:50% 62%}
+.intro{display:grid;grid-template-columns:1fr auto;column-gap:7%;padding-top:30px}.intro p:not(.eyebrow){font-size:clamp(15px,1.16vw,18px);text-wrap:pretty}
 .intro p:not(.mail) a{color:var(--red);text-decoration:underline;text-underline-offset:4px}.intro p:not(.mail) a:hover{text-decoration-thickness:2px}
 .eyebrow{font:600 11px/1.6 var(--sans);letter-spacing:.19em;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:13px}.eyebrow:before{content:'';width:29px;height:1px;background:currentColor}
-h1,h2,h3{font-weight:500;line-height:1.5}.intro{--name:clamp(54px,5vw,85px)}.intro h1{font-size:var(--name);letter-spacing:.03em;word-spacing:.02em;margin:0;line-height:1.2}/* 漢字の名前と左右の端がそろう大きさ。書体を替えたら測り直す */.roman{font-family:var(--name-font);font-size:calc(var(--name)*0.5965);margin:-.2em 0 0;white-space:nowrap;color:var(--red);line-height:1.2;letter-spacing:.02em}
-.aff{margin:29px 0 8px;font:500 15px/1.8 var(--sans)}.buttons{margin-top:30px;gap:30px}.primary{display:flex;align-items:center;gap:22px;background:var(--red);padding:12px 22px;color:var(--paper);border-radius:2px}.primary span{font-size:19px;line-height:1}.primary:hover{color:var(--paper);background:var(--navy)}.buttons a+a,.head a,.text{border-bottom:1px solid var(--edge);padding-bottom:3px}
+h1,h2,h3{font-weight:500;line-height:1.5}.plate{--name:clamp(56px,7vw,104px);position:absolute;z-index:1;left:max(8%,calc((100% - 1190px)/2));top:11%;color:#fff}.plate h1{font-size:var(--name);letter-spacing:.03em;word-spacing:.02em;margin:0;line-height:1.2}/* 漢字の名前と左右の端がそろう大きさ。書体を替えたら測り直す */.roman{font-family:var(--name-font);font-size:calc(var(--name)*0.5965);margin:-.1em 0 0;white-space:nowrap;line-height:1.2;letter-spacing:.02em}
+.aff{margin:0 0 8px;font:500 15px/1.8 var(--sans)}.buttons{gap:30px}.primary{display:flex;align-items:center;gap:22px;background:var(--red);padding:12px 22px;color:var(--paper);border-radius:2px}.primary span{font-size:19px;line-height:1}.primary:hover{color:var(--paper);background:var(--navy)}.buttons a+a,.head a,.text{border-bottom:1px solid var(--edge);padding-bottom:3px}
 .section{padding:54px 0 68px}.head{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:32px}h2{font-size:28px;letter-spacing:.055em}em{font-size:17px;letter-spacing:.015em;color:var(--red);margin-left:14px}
 
 .books{display:grid;grid-template-columns:repeat(3,1fr);gap:3%}
@@ -36,17 +36,17 @@ blockquote{font-size:26px;margin-bottom:12px}.text{display:inline-block;margin-t
 footer{border-top:1px solid var(--line)}footer .wrap{padding:32px 0;gap:24px;flex-wrap:wrap}footer b{margin-right:auto;font-family:var(--name-font);font-weight:400;font-size:17px}footer .stats{flex-basis:100%;font-size:12px;opacity:.75}footer .stats a{font-size:inherit;text-decoration:underline}
 
 @media(max-width:1100px){
- .wrap{width:90%}.hero .wrap{grid-template-columns:45fr 51fr}
+ .wrap{width:90%}.plate{left:5%}
  .buttons{gap:20px}.book+.book{padding-left:6%}
 }
 @media(max-width:880px){
  .bar nav{gap:16px}.lang{padding-left:15px;margin-left:16px}.brand{font-size:19px}
- .hero .wrap{display:flex;flex-direction:column;align-items:stretch;gap:30px;padding:36px 0}
- .intro{padding:0}.intro br{display:none}
+ .intro{display:block}.buttons{margin-top:24px}
+ .intro br{display:none}
  .books{display:block}.book,.book+.book{padding:16px 0;border:0}.book+.book{border-top:1px solid var(--line)}.book span{top:16px}
 }
 @media(max-width:740px){.bar{flex-wrap:wrap;height:auto;padding:13px 0 20px}.bar nav{order:3;width:100%;justify-content:space-between;margin-top:12px;font-size:14px;gap:4px}.brand img{width:29px;height:29px}.lang{margin-left:auto;border:none;padding:0}
-.intro{--name:46px}.aff{margin:18px 0 6px}.buttons{gap:18px;margin-top:21px;font-size:14px}.primary{padding:11px 14px;gap:9px}
+.plate{--name:clamp(44px,12.5vw,60px);left:5%;top:9%}.campus{aspect-ratio:1.45;object-position:42% 60%}.hero .wrap{padding:0 0 32px}.buttons{gap:18px;margin-top:21px;font-size:14px}.primary{padding:11px 14px;gap:9px}
 .section{padding:32px 0}.head{padding-bottom:14px;margin-bottom:8px}.head h2{font-size:21px}.head em{display:block;margin:5px 0 0;font-size:14px}.head a,footer a{font-size:13px}.book p{margin-bottom:4px}.inner{padding:45px 0 60px;font-size:16px}.inner h2,blockquote{font-size:21px}.lead,.inner h3{font-size:18px}.chapter{gap:13px}.filter{flex-wrap:wrap}.filter input{flex-basis:100%}.filter select{flex:1}.entry:not([hidden]){grid-template-columns:1fr;gap:6px}.entry small{display:inline;margin-left:12px}footer .wrap{gap:15px}footer b{width:100%}}
 @media(max-width:365px){.buttons{flex-wrap:wrap}.brand{gap:6px;font-size:17px}#theme{margin-left:4px}}
 .frame{overflow:hidden}.sakura{display:block;width:100%;aspect-ratio:2.1;object-fit:cover;object-position:center 67%;transform:rotate(-1.2deg) scale(1.04)}
