@@ -243,3 +243,4 @@ p .tag{margin:0 .2em}
 
 /* 狭い画面で、ゼミ資料の番号が二行に割れないように */
 .chapter em{white-space:nowrap;flex-shrink:0}
+/* トップページの見出しに添える英語（Selected Books、What’s New）は、名前と同じサンセリフの立体 */.head em{font-family:var(--name-font);font-style:normal;font-weight:400;font-size:15px;letter-spacing:.02em}@media(max-width:760px){.head em{font-size:13px}}
