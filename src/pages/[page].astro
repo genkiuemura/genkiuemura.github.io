@@ -209,7 +209,7 @@ apply(false)
 {options.map(([key,title,items])=><label>{title}<select id={key}><option value="">すべて</option>{key==='cat'&&<option value="-口頭翻訳">主な業績</option>}{items.map(t=><option>{t}</option>)}</select></label>)}
 <label>キーワード<input id="search" type="search" placeholder="題名・著者など"/></label>
 <button id="reset" type="reset">解除</button></form>
-<p id="count" aria-live="polite">{works.length} 件</p>{works.map(w=><div class="entry" data-cat={w.cat} data-year={w.year} data-lang={w.lang} data-area={w.areas.join(" ")}><aside>{w.year}<small>{w.cat}</small><small>{w.lang}</small></aside><div><Fragment set:html={cite(w.ref)}/> {w.url&&<a href={w.url}>{w.url==='./book.html'?'自著紹介を読む →':w.url.includes('doi.org')?'DOI ↗':/cir\.nii|hanmoto/.test(w.url)?'書誌 ↗':'掲載先 ↗'}</a>}</div></div>)}
+<p id="count" aria-live="polite">{works.length} 件</p>{works.map(w=><div class="entry" data-cat={w.cat} data-year={w.year} data-lang={w.lang} data-area={w.areas.join(" ")}><aside>{w.year}<small>{w.cat}</small><small>{w.lang}</small></aside><div><Fragment set:html={cite(w.ref)}/> {w.url&&<a href={w.url}>{w.url==='./book.html'?'自著紹介を読む →':w.url.includes('doi.org')?'DOI ↗':/cir\.nii|hanmoto/.test(w.url)?'書誌 ↗':'掲載先 ↗'}</a>}{w.repository&&<> <a href={w.repository}>本文（岡大リポジトリ） ↗</a></>}</div></div>)}
 <script is:inline>
 const form=document.querySelector('.filter'), q=form.querySelector('input');
 const criteria=[...form.querySelectorAll('select')], entries=[...document.querySelectorAll('.entry')];
@@ -255,7 +255,7 @@ filter()
 {id==='supervised'&&<><a href="./seminar.html">← 指導案内</a><article set:html={html(text!.body)}/><a href="./seminar.html">← 指導案内に戻る</a></>}
 {article&&<><a href="./seminar.html">← ゼミ資料の目次</a><article set:html={html(text!.body)}/><a href="./seminar.html">← ゼミ資料の目次に戻る</a></>}
 {enPub&&<><a href="./en.html">← Genki UEMURA</a><Fragment set:html={html(text!.body)}/>
-{westernGroups.map(([title,list],i)=>{const rows=list.map(w=><div class="entry"><aside>{w.year}{langEn[w.lang]&&<small>{langEn[w.lang]}</small>}</aside><div><Fragment set:html={refEn(w.ref)}/> {w.url&&<a href={w.url}>{w.url.includes('doi.org')?'DOI ↗':'Link ↗'}</a>}</div></div>);return i===2?<><h2>{title}</h2><details><summary>Show all {list.length}</summary>{rows}</details></>:<><h2>{title}</h2>{rows}</>})}
+{westernGroups.map(([title,list],i)=>{const rows=list.map(w=><div class="entry"><aside>{w.year}{langEn[w.lang]&&<small>{langEn[w.lang]}</small>}</aside><div><Fragment set:html={refEn(w.ref)}/> {w.url&&<a href={w.url}>{w.url.includes('doi.org')?'DOI ↗':'Link ↗'}</a>}{w.repository&&<> <a href={w.repository}>Open access ↗</a></>}</div></div>);return i===2?<><h2>{title}</h2><details><summary>Show all {list.length}</summary>{rows}</details></>:<><h2>{title}</h2>{rows}</>})}
 </>}
 {id==='en'&&<><p class="lead" set:html={inline(section('英語ページ','肩書き'))}/><p class="mail">Email: <a id="mail" href="#mail" title="Opens your email app">uemurag (at) okayama-u.ac.jp</a></p>
 <script is:inline>
@@ -264,7 +264,7 @@ document.getElementById('mail').onclick=event=>{
  location.href=['mail','to:'].join('')+event.currentTarget.textContent.trim().replace(' (at) ',String.fromCharCode(64));
 };
 </script>
-<Fragment set:html={html(section('英語ページ','紹介'))}/><h2>Selected publications</h2>{worksEn.map(w=><p class="topic"><Fragment set:html={refEn(w.ref)}/> <a href={w.url}>Read ↗</a></p>)}<p><a href="./publications-en.html">All publications in Western languages →</a></p><a href={map+'?lang=english'}>Full profile on researchmap ↗</a><p><small>Apart from this page and the list of publications in Western languages, this site is in Japanese.</small></p></>}
+<Fragment set:html={html(section('英語ページ','紹介'))}/><h2>Selected publications</h2>{worksEn.map(w=><p class="topic"><Fragment set:html={refEn(w.ref)}/> <a href={w.url}>Read ↗</a>{w.repository&&<> <a href={w.repository}>Open access ↗</a></>}</p>)}<p><a href="./publications-en.html">All publications in Western languages →</a></p><a href={map+'?lang=english'}>Full profile on researchmap ↗</a><p><small>Apart from this page and the list of publications in Western languages, this site is in Japanese.</small></p></>}
 </section>}
 </main>
 <footer><div class="wrap"><b>Genki UEMURA</b><small>{en?"Last updated":"最終更新日"}　<time datetime={updated}>{day(updated)}</time></small><a href={uni}>{en?'Okayama University':'岡山大学・連絡先'} ↗</a><a href={map}>researchmap ↗</a><a href="#top" onclick="window.scrollTo(0,0);return false">↑ Top</a><small class="stats">{en?<>This site uses <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a> to count page views. No cookies are used.</>:<>閲覧数を知るために、<a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>を使っています。Cookieは使いません。</>}</small></div></footer>
