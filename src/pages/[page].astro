@@ -6,16 +6,16 @@ import works from '../content/works.json'
 import { html, inline, doc, titled, section, info } from '../text'
 import css from '../style.css?raw'
 export function getStaticPaths(){
- return ['index','research','publications','tips','hints','seminar','en','book','principles','guide','thesis','roadmap','journal','bibliography',...lists.map(l=>l.slug),...posts.map(p=>p.id)].map(page=>({params:{page}}))
+ return ['index','research','publications','tips','hints','seminar','en','publications-en','book','principles','guide','thesis','roadmap','journal','bibliography',...lists.map(l=>l.slug),...posts.map(p=>p.id)].map(page=>({params:{page}}))
 }
-const id=Astro.params.page!,home=id==='index',en=id==='en'
+const id=Astro.params.page!,home=id==='index',enPub=id==='publications-en',en=id==='en'||enPub
 const map='https://researchmap.jp/uemurag', uni='https://www.let.okayama-u.ac.jp/staff-list/uemurag/'
 const nav=[['index','ホーム'],['research','研究'],['publications','業績'],['tips','学習tips'],['seminar','指導案内'],['journal','研究日誌']]
 const navEn:Record<string,string>={index:'Home',research:'Research',publications:'Publications',tips:'Study tips',seminar:'Supervision',journal:'Notes'}
 const articles=[['guide','課題演習のガイダンス'],['principles','卒論執筆の三原則'],['roadmap','卒論提出までのロードマップ'],['thesis','卒論指導の基本方針']].map(([k,file])=>({k,file,title:info(file,'目次での題名'),note:info(file,'目次での説明')}))
 const article=articles.find(a=>a.k===id)
 const tipPages=['hints']
-const files:Record<string,string>={research:'研究',publications:'業績',tips:'学習tips',hints:'大学生活と学びのヒント',seminar:'指導案内',book:'自著紹介',bibliography:'文献表',en:'英語ページ'}
+const files:Record<string,string>={research:'研究',publications:'業績',tips:'学習tips',hints:'大学生活と学びのヒント',seminar:'指導案内',book:'自著紹介',bibliography:'文献表',en:'英語ページ','publications-en':'欧語の業績'}
 const file=article?.file||files[id]
 const text=file?titled(file):undefined
 const supervision=titled('指導案内')
@@ -52,6 +52,12 @@ const cite=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*(
 const selectedEn=['Idealism, as a Theme in Phenomenology','Essentialist Reform of Brentano','Community and the Absence of Hostility','Phenomenology in Japan: A Brief History','To-You-Ness','Not Idealist Enough','Articulating Consciousness','The Actuality of States and Other Social Groups','Conception of Cognition as an Action']
 const worksEn=works.filter(w=>w.lang==='英語'&&w.url&&w.cat!=='発表'&&selectedEn.some(s=>w.ref.includes(s)))
 if(worksEn.length!==selectedEn.length)throw Error('英語ページの業績の指定を確認してください')
+// 欧語の業績のページ。日本語以外の業績を works.json の順（新しい順）に並べる。末尾の全角かっこの注記は出さない。
+const refEn=(s:string)=>cite(s.replace(/\s*（[^）]*）\s*$/,''))
+const langEn:Record<string,string>={フランス語:'French',イタリア語:'Italian'}
+const western=works.filter(w=>w.lang!=='日本語')
+const talkCats=['発表','コメント']
+const westernGroups=[['Articles and book chapters',western.filter(w=>w.cat!=='辞典'&&!talkCats.includes(w.cat))],['Encyclopedia entries',western.filter(w=>w.cat==='辞典')],['Talks and comments',western.filter(w=>talkCats.includes(w.cat))]] as const
 const bib=lists.find(l=>l.slug===id)
 const page=bib?bib.title:post?post.title:text?.title||nav.find(n=>n[0]===id)?.[1]||'Genki Uemura'
 
@@ -81,7 +87,7 @@ const featured=[['真理・存在・意識','フッサール『論理学研究�
 </script></head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="./index.html"><img src="./mark.svg" width="36" height="36" alt=""/>Genki Uemura</a>
-<nav>{nav.map(([url,t])=><a href={'./'+url+'.html'} aria-current={(bib||id==='bibliography'?'seminar':post?'journal':article?'seminar':id==='book'?'research':tipPages.includes(id)?'tips':id)===url?'page':undefined}>{en?navEn[url]:t}</a>)}</nav><a class="lang" href={en?'./index.html':'./en.html'}>{en?'日本語':'EN'}</a>
+<nav>{nav.map(([url,t])=><a href={en&&url==='publications'?'./publications-en.html':'./'+url+'.html'} aria-current={(enPub?'publications':bib||id==='bibliography'?'seminar':post?'journal':article?'seminar':id==='book'?'research':tipPages.includes(id)?'tips':id)===url?'page':undefined}>{en?navEn[url]:t}</a>)}</nav><a class="lang" href={enPub?'./publications.html':id==='publications'?'./publications-en.html':en?'./index.html':'./en.html'}>{en?'日本語':'EN'}</a>
 <button id="theme" aria-label={en?'Switch color theme':'明暗を切り替える'}><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button></div></header>
 <main>
 {home?<><section class="hero"><div class="wrap"><div class="intro">
@@ -112,7 +118,7 @@ document.getElementById('mail').onclick=event=>{
 <a href="./uemura-2018.pdf" download="uemura-2018.pdf">原版PDFをダウンロード（5頁）</a></div>
 <article class="essay" set:html={html(text!.body)}/>
 <div class="jump"><a href="./research.html">← 研究紹介</a><a href="https://www.chisen.co.jp/search/view/1105">知泉書館の書籍ページ ↗</a></div>
-</>:<>{bib?<p class="eyebrow"><a href="./bibliography.html">日本語文献表</a></p>:post?<p class="eyebrow"><a href={journal}>研究日誌</a><time datetime={post.date}>{day(post.date)}</time></p>:<p class="eyebrow">{article?'Seminar　/　0'+(articles.indexOf(article)+1):id==='tips'||tipPages.includes(id)?'Study tips':id==='seminar'?'Supervision':id==='en'?'Philosophy · Okayama University':id}</p>}
+</>:<>{bib?<p class="eyebrow"><a href="./bibliography.html">日本語文献表</a></p>:post?<p class="eyebrow"><a href={journal}>研究日誌</a><time datetime={post.date}>{day(post.date)}</time></p>:<p class="eyebrow">{article?'Seminar　/　0'+(articles.indexOf(article)+1):id==='tips'||tipPages.includes(id)?'Study tips':id==='seminar'?'Supervision':id==='en'?'Philosophy · Okayama University':enPub?'Publications':id}</p>}
 <h1>{page}</h1></>}
 {(bib||id==='bibliography')&&<Bibliography id={id}/>}
 {id==='journal'&&<>
@@ -208,14 +214,17 @@ filter()
 <section id="undergraduate"><h2>{undergraduate.title}</h2><Fragment set:html={html(undergraduate.body)}/>{articles.map((a,i)=><a class="chapter" href={'./'+a.k+'.html'}><em>0{i+1}</em><div><h3>{a.title}</h3>{a.note}</div><span>→</span></a>)}</section>
 <p><a href="./journal-20260527093621.html">パラグラフの組み立てを実例で考える（研究日誌） →</a></p></>}
 {article&&<><a href="./seminar.html">← ゼミ資料の目次</a><article set:html={html(text!.body)}/><a href="./seminar.html">← ゼミ資料の目次に戻る</a></>}
-{en&&<><p class="lead" set:html={inline(section('英語ページ','肩書き'))}/><p class="mail">Email: <a id="mail" href="#mail" title="Opens your email app">uemurag (at) okayama-u.ac.jp</a></p>
+{enPub&&<><a href="./en.html">← Genki Uemura</a><Fragment set:html={html(text!.body)}/>
+{westernGroups.map(([title,list],i)=>{const rows=list.map(w=><div class="entry"><aside>{w.year}{langEn[w.lang]&&<small>{langEn[w.lang]}</small>}</aside><div><Fragment set:html={refEn(w.ref)}/> {w.url&&<a href={w.url}>{w.url.includes('doi.org')?'DOI ↗':'Link ↗'}</a>}</div></div>);return i===2?<><h2>{title}</h2><details><summary>Show all {list.length}</summary>{rows}</details></>:<><h2>{title}</h2>{rows}</>})}
+</>}
+{id==='en'&&<><p class="lead" set:html={inline(section('英語ページ','肩書き'))}/><p class="mail">Email: <a id="mail" href="#mail" title="Opens your email app">uemurag (at) okayama-u.ac.jp</a></p>
 <script is:inline>
 document.getElementById('mail').onclick=event=>{
  event.preventDefault();
  location.href=['mail','to:'].join('')+event.currentTarget.textContent.trim().replace(' (at) ',String.fromCharCode(64));
 };
 </script>
-<Fragment set:html={html(section('英語ページ','紹介'))}/><h2>Selected publications</h2>{worksEn.map(w=><p class="topic"><Fragment set:html={cite(w.ref.replace(/\s*（[^）]*）\s*$/,''))}/> <a href={w.url}>Read ↗</a></p>)}<a href={map+'?lang=english'}>Full profile on researchmap ↗</a><p><small>The other pages of this site are in Japanese.</small></p></>}
+<Fragment set:html={html(section('英語ページ','紹介'))}/><h2>Selected publications</h2>{worksEn.map(w=><p class="topic"><Fragment set:html={refEn(w.ref)}/> <a href={w.url}>Read ↗</a></p>)}<p><a href="./publications-en.html">All publications in Western languages →</a></p><a href={map+'?lang=english'}>Full profile on researchmap ↗</a><p><small>Apart from this page and the list of publications in Western languages, this site is in Japanese.</small></p></>}
 </section>}
 </main>
 <footer><div class="wrap"><b>Genki Uemura</b><small>{en?"Last updated":"最終更新日"}　<time datetime={updated}>{day(updated)}</time></small><a href={uni}>{en?'Okayama University':'岡山大学・連絡先'} ↗</a><a href={map}>researchmap ↗</a><a href="#top" onclick="window.scrollTo(0,0);return false">↑ Top</a></div></footer>
