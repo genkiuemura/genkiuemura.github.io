@@ -6,7 +6,7 @@ import works from '../content/works.json'
 import { html, inline, doc, titled, section, info } from '../text'
 import css from '../style.css?raw'
 export function getStaticPaths(){
- return ['index','research','publications','tips','hints','seminar','en','publications-en','book','principles','guide','thesis','roadmap','journal','bibliography',...lists.map(l=>l.slug),...posts.map(p=>p.id)].map(page=>({params:{page}}))
+ return ['index','research','publications','tips','husserl-guide','hints','seminar','en','publications-en','book','principles','guide','thesis','roadmap','journal','bibliography',...lists.map(l=>l.slug),...posts.map(p=>p.id)].map(page=>({params:{page}}))
 }
 const id=Astro.params.page!,home=id==='index',enPub=id==='publications-en',en=id==='en'||enPub
 const map='https://researchmap.jp/uemurag', uni='https://www.let.okayama-u.ac.jp/staff-list/uemurag/'
@@ -14,8 +14,8 @@ const nav=[['index','ホーム'],['research','研究'],['publications','業績']
 const navEn:Record<string,string>={index:'Home',research:'Research',publications:'Publications',tips:'Study tips',seminar:'Supervision',journal:'Notes'}
 const articles=[['guide','課題演習のガイダンス'],['principles','卒論執筆の三原則'],['roadmap','卒論提出までのロードマップ'],['thesis','卒論指導の基本方針']].map(([k,file])=>({k,file,title:info(file,'目次での題名'),note:info(file,'目次での説明')}))
 const article=articles.find(a=>a.k===id)
-const tipPages=['hints']
-const files:Record<string,string>={research:'研究',publications:'業績',tips:'学習tips',hints:'大学生活と学びのヒント',seminar:'指導案内',book:'自著紹介',bibliography:'文献表',en:'英語ページ','publications-en':'欧語の業績'}
+const tipPages=['husserl-guide','hints']
+const files:Record<string,string>={research:'研究',publications:'業績',tips:'学習tips','husserl-guide':'フッサールをこれから読む人へ',hints:'大学生活と学びのヒント',seminar:'指導案内',book:'自著紹介',bibliography:'文献表',en:'英語ページ','publications-en':'欧語の業績'}
 const file=article?.file||files[id]
 const text=file?titled(file):undefined
 const supervision=titled('指導案内')
