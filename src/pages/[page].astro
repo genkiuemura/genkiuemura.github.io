@@ -209,7 +209,7 @@ apply(false)
 {options.map(([key,title,items])=><label>{title}<select id={key}><option value="">すべて</option>{key==='cat'&&<option value="-口頭翻訳">主な業績</option>}{items.map(t=><option>{t}</option>)}</select></label>)}
 <label>キーワード<input id="search" type="search" placeholder="題名・著者など"/></label>
 <button id="reset" type="reset">解除</button></form>
-<p id="count" aria-live="polite">{works.length} 件</p>{works.map(w=><div class="entry" data-cat={w.cat} data-year={w.year} data-lang={w.lang} data-area={w.areas.join(" ")}><aside>{w.year}<small>{w.cat}</small><small>{w.lang}</small></aside><div><Fragment set:html={cite(w.ref)}/> {w.url&&<a href={w.url}>{w.url==='./book.html'?'自著紹介を読む →':w.url.includes('doi.org')?'DOI ↗':/cir\.nii|hanmoto/.test(w.url)?'書誌 ↗':'掲載先 ↗'}</a>}{w.repository&&<> <a href={w.repository}>本文（岡大リポジトリ） ↗</a></>}</div></div>)}
+<p id="count" aria-live="polite">{works.length} 件</p>{works.map(w=><div class="entry" data-cat={w.cat} data-year={w.year} data-lang={w.lang} data-area={w.areas.join(" ")}><aside>{w.year}<small>{w.cat}</small><small>{w.lang}</small></aside><div><Fragment set:html={cite(w.ref)}/> {w.url&&<a href={w.url}>{w.url==='./book.html'?'自著紹介を読む →':w.url.includes('doi.org')?'DOI ↗':/cir\.nii|hanmoto/.test(w.url)?'書誌 ↗':'掲載先 ↗'}</a>}{w.repository&&<> <a href={w.repository}>{w.repository.includes('pa-j.jp')?'本文（年報1号分のPDF） ↗':'本文（岡大リポジトリ） ↗'}</a></>}</div></div>)}
 <script is:inline>
 const form=document.querySelector('.filter'), q=form.querySelector('input');
 const criteria=[...form.querySelectorAll('select')], entries=[...document.querySelectorAll('.entry')];
