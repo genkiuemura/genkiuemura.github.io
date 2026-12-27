@@ -62,14 +62,14 @@ footer{border-top:1px solid var(--line)}footer .wrap{padding:32px 0;gap:24px;fle
 .frame{overflow:hidden}.sakura{display:block;width:100%;aspect-ratio:2.1;object-fit:cover;object-position:center 67%;transform:rotate(-1.2deg) scale(1.04)}
 
 @media(max-width:1180px){
- .desk{display:block;padding:8px 0 10px}.desk>div,.desk>div+div{display:grid;grid-template-columns:5.2em 1fr;align-items:baseline;padding:13px 0;border:0}.desk>div+div{border-top:1px solid var(--line)}.desk h2{margin:0}
+ .desk{display:block;padding:8px 0 10px}.desk>div,.desk>div+div{display:grid;grid-template-columns:184px 1fr;align-items:baseline;padding:13px 0;border:0}.desk>div+div{border-top:1px solid var(--line)}.desk h2{margin:0}
 }
 /* 狭い画面では、写真には名前だけを重ね、肩書きと専門は写真の下に出す */
 @media(max-width:800px){
  .hero{--name:clamp(44px,12.5vw,60px);display:block}.hero .frame{min-height:0}.campus{position:static;display:block;height:auto;aspect-ratio:1.45;object-position:42% 60%}.plate{top:9%}
  .hero .frame:after{background:linear-gradient(90deg,rgba(14,40,58,.38),rgba(14,40,58,0) 62%)}
  .who{width:90%;margin:auto;padding:20px 0 16px;color:inherit}.field{max-width:none;font-size:min(17px,4.05vw);line-height:1.8}.go{margin-top:8px}.who a,.who a:hover{color:var(--red);border-color:currentColor}
- .desk{border-top:1px solid var(--line);padding:2px 0 8px}.desk>div,.desk>div+div{grid-template-columns:68px 1fr}.desk p{font-size:15px;text-wrap:wrap}.desk .mail{font-size:min(14px,3.6vw)}
+ .desk{border-top:1px solid var(--line);padding:2px 0 8px}.desk>div,.desk>div+div{grid-template-columns:1fr;gap:4px}.desk p{font-size:15px;text-wrap:wrap}.desk .mail{font-size:min(14px,3.6vw)}
 }
 
 .tint .text{margin:0 0 10px}.tint .head a{font-size:24px;border:none}
