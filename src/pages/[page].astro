@@ -6,7 +6,7 @@ import works from '../content/works.json'
 import { html, inline, doc, titled, section, info } from '../text'
 import css from '../style.css?raw'
 export function getStaticPaths(){
- return ['index','research','publications','teaching','tips','books','husserl-guide','phenomenology','phen-experience','phen-features','phen-others','phen-intentionality','phen-value','phen-metaphysics','husserl-outline','hints','seminar','supervised','en','publications-en','book','principles','guide','thesis','roadmap','journal','bibliography',...lists.map(l=>l.slug),...posts.map(p=>p.id)].map(page=>({params:{page}}))
+ return ['index','research','publications','teaching','tips','books','husserl-guide','phenomenology','phen-experience','phen-features','phen-others','phen-intentionality','phen-value','phen-metaphysics','husserl-outline','phenomenal-knowledge','hints','seminar','supervised','en','publications-en','book','principles','guide','thesis','roadmap','journal','bibliography',...lists.map(l=>l.slug),...posts.map(p=>p.id)].map(page=>({params:{page}}))
 }
 const id=Astro.params.page!,home=id==='index',enPub=id==='publications-en',en=id==='en'||enPub
 const map='https://researchmap.jp/uemurag', uni='https://www.let.okayama-u.ac.jp/staff-list/uemurag/'
@@ -15,7 +15,7 @@ const navEn:Record<string,string>={index:'Home',research:'Research',publications
 const articles=[['guide','課題演習のガイダンス'],['principles','卒論執筆の三原則'],['roadmap','卒論提出までのロードマップ'],['thesis','卒論指導の基本方針']].map(([k,file])=>({k,file,title:info(file,'目次での題名'),note:info(file,'目次での説明')}))
 const article=articles.find(a=>a.k===id)
 const tipPages=['books','husserl-guide','hints']
-const teachingPages=['phenomenology','husserl-outline']
+const teachingPages=['phenomenology','husserl-outline','phenomenal-knowledge']
 // 現代現象学の学習資料。この順に並ぶ。
 const phenPages=[['phen-experience','経験とは何か'],['phen-features','経験の志向性と一人称性'],['phen-others','他人の心'],['phen-intentionality','志向性と真理'],['phen-value','価値と価値判断'],['phen-metaphysics','実在論と観念論']].map(([k,file])=>({k,file,title:info(file,'目次での題名'),note:info(file,'目次での説明')}))
 const phenAt=phenPages.findIndex(p=>p.k===id), phen=phenPages[phenAt]
@@ -23,13 +23,14 @@ const phenToc:string[]=[]
 const phenBody=()=>html(titled(phen!.file).body).replace(/<h2>(.*?)<\/h2>/g,(_,t)=>{phenToc.push(t);return `<h2 id="s${phenToc.length}">${t}</h2>`})
 const phenHtml=phen?phenBody():''
 // 長いページの目次。見出し（##）から作る。
-const tocPages=['research','books','husserl-guide','husserl-outline']
+const tocPages=['research','books','husserl-guide','husserl-outline','phenomenal-knowledge']
+const outlinePages=['husserl-outline','phenomenal-knowledge']
 const toc:{id:string,t:string}[]=[]
 const withToc=(s:string)=>tocPages.includes(id)?s.replace(/<h2(?: id="([^"]+)")?>(.*?)<\/h2>/g,(_,k,t)=>{const i=k||'s'+(toc.length+1);toc.push({id:i,t:t.replace(/<[^>]+>/g,'')});return `<h2 id="${i}">${t}</h2>`}):s
-const files:Record<string,string>={'husserl-outline':'フッサール現象学の概略',research:'研究',publications:'業績',teaching:'授業',tips:'学びの手引き',books:'本の手に入れ方','husserl-guide':'フッサールをこれから読む人へ',phenomenology:'現代現象学の学習資料',hints:'大学生活と学びのヒント',seminar:'指導案内',supervised:'これまでの指導',book:'自著紹介',bibliography:'文献表',en:'英語ページ','publications-en':'欧語の業績'}
+const files:Record<string,string>={'husserl-outline':'フッサール現象学の概略','phenomenal-knowledge':'現象的知識の概略',research:'研究',publications:'業績',teaching:'授業',tips:'学びの手引き',books:'本の手に入れ方','husserl-guide':'フッサールをこれから読む人へ',phenomenology:'現代現象学の学習資料',hints:'大学生活と学びのヒント',seminar:'指導案内',supervised:'これまでの指導',book:'自著紹介',bibliography:'文献表',en:'英語ページ','publications-en':'欧語の業績'}
 const file=article?.file||phen?.file||files[id]
 const text=file?titled(file):undefined
-const longHtml=text&&(id==='research'||id==='husserl-outline'||tipPages.includes(id))?withToc(html(text.body)):''
+const longHtml=text&&(id==='research'||outlinePages.includes(id)||tipPages.includes(id))?withToc(html(text.body)):''
 const supervision=titled('指導案内')
 if(supervision.sections.length!==2)throw Error('「指導案内」の「## 」の見出しは、大学院進学とゼミの二つにしてください')
 const [graduate,undergraduate]=supervision.sections
@@ -245,7 +246,7 @@ filter()
 {id==='teaching'&&<><div class="lead" set:html={html(text!.lead)}/><figure class="board"><div class="frame"><img src="./blackboard.jpg" width="1943" height="925" alt="授業の黒板の全体。フッサール『危機』の第63節から第67節までの、二元論的な心理学についての議論を、四色のチョークで図にまとめてある"/><small class="credit">© Genki UEMURA</small></div><figcaption>フッサール『ヨーロッパ諸学の危機と超越論的現象学』を読む授業の板書</figcaption></figure>{text!.sections.map(s=><div class="topic"><h2>{s.title}</h2><Fragment set:html={html(s.body)}/></div>)}<a href="./seminar.html">植村ゼミと卒論指導について →</a></>}
 {id==='tips'&&<><div class="tips" set:html={html(text!.body)}/>{tipPages.map(k=><a class="chapter" href={'./'+k+'.html'}><div><h3>{info(files[k],'目次での題名')}{info(files[k],'目次での説明').startsWith('岡大生向け')&&<span class="tag">岡大</span>}</h3>{info(files[k],'目次での説明').replace(/^岡大生向け。/,'')}</div><span>→</span></a>)}<p></p><p>卒論の進め方については、<a href="./seminar.html#undergraduate">植村ゼミと卒論指導</a>の資料をどうぞ。</p></>}
 {tipPages.includes(id)&&<><a href="./tips.html">← 学びの手引き</a>{toc.length>0&&<details class="phen-toc"><summary>目次</summary><ol class="plain">{toc.map(h=><li><a href={'#'+h.id} set:html={h.t}/></li>)}</ol></details>}<article class="hints tips" set:html={longHtml}/><a href="./tips.html">← 学びの手引きに戻る</a></>}
-{id==='husserl-outline'&&<><a href="./teaching.html">← 授業</a><details class="phen-toc"><summary>目次</summary><ol class="plain">{toc.map(h=><li><a href={'#'+h.id} set:html={h.t}/></li>)}</ol></details><article class="phen lecture" set:html={longHtml}/><a href="./teaching.html">← 授業に戻る</a></>}
+{outlinePages.includes(id)&&<><a href="./teaching.html">← 授業</a><details class="phen-toc"><summary>目次</summary><ol class="plain">{toc.map(h=><li><a href={'#'+h.id} set:html={h.t}/></li>)}</ol></details><article class="phen lecture" set:html={longHtml}/><a href="./teaching.html">← 授業に戻る</a></>}
 {id==='phenomenology'&&<><a href="./teaching.html">← 授業</a><article set:html={html(text!.body)}/><div class="phen-list">{phenPages.map((p,i)=><a class="chapter" href={'./'+p.k+'.html'}><em>0{i+1}</em><div><h3>{p.title}</h3>{p.note}</div><span>→</span></a>)}</div><a href="./teaching.html">← 授業に戻る</a></>}
 {phen&&<><a href="./phenomenology.html">← 現代現象学の学習資料</a><details class="phen-toc"><summary>目次</summary><ol>{phenToc.map((t,i)=><li><a href={'#s'+(i+1)} set:html={t}/></li>)}</ol></details><article class="phen" set:html={phenHtml}/>
 <div class="neighbors">{[phenAt-1,phenAt+1].map((i,k)=>phenPages[i]?<a href={'./'+phenPages[i].k+'.html'}><small>{k?'次の資料 →':'← 前の資料'}</small>{phenPages[i].title}</a>:<span/>)}</div>
