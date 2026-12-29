@@ -18,9 +18,10 @@ import css from './konkordanz.css?raw'
       <button type="button" data-step="1" aria-label="次の頁">›</button>
     </span>
     <span class="lu-range" data-range></span>
-    <label class="lu-pick">節から引く
-      <select name="sec"><option value="">節を選ぶ</option></select>
-    </label>
+    <div class="lu-pick">
+      <label>節から引く（§） <input name="sec" type="text" inputmode="numeric" autocomplete="off" /></label>
+      <span class="lu-range" data-sec-range></span>
+    </div>
   </form>
   <div aria-live="polite">
     <p class="lu-error" data-error hidden></p>
@@ -58,13 +59,18 @@ import css from './konkordanz.css?raw'
     };
   }
 
+  // 打たれた節番号を読む。全角の数字や「§」が付いていてもよい
+  const readSec = (s) => s.normalize('NFKC').replace(/[§\s]/g, '').toLowerCase().replace(/^0+(?=\d)/, '');
+
   function setup(root) {
     const $ = (s) => root.querySelector(s);
     const form = $('form');
     const ed = $('[name=ed]');
     const input = $('[name=p]');
-    const pick = $('[name=sec]');
-    SECTIONS.forEach((_, i) => pick.append(new Option(`§${i + 1}`, String(i + 1))));
+    const num = $('[name=sec]');
+    const secRange = `§1–${SECTIONS.length}`;
+    $('[data-sec-range]').textContent = secRange;
+    let bad = ''; // 節番号が無効なときの案内
     let sec = ''; // 節から引いているときの § の番号。頁から引いているときは空
     const error = $('[data-error]');
     const result = $('[data-result]');
@@ -87,6 +93,13 @@ import css from './konkordanz.css?raw'
       if (s) input.value = String(s[AT[ed.value]]);
     }
 
+    // 打たれた番号の節に移る。なければ案内を出す
+    function enter() {
+      const s = readSec(num.value);
+      choose(s);
+      bad = s && !sec ? `§${s} はありません。有効な番号は ${secRange} です。` : '';
+    }
+
     function render(save = true) {
       const [lo, hi] = limits();
       const p = input.valueAsNumber;
@@ -97,12 +110,13 @@ import css from './konkordanz.css?raw'
       steps[1].disabled = !(p < hi);
       const ok = Number.isInteger(p) && p >= lo && p <= hi;
       if (!ok) sec = '';
-      pick.value = sec;
-      error.hidden = ok;
-      result.hidden = !ok;
-      cite.parentElement.hidden = !ok;
-      if (!ok) {
-        error.textContent = `${lo}から${hi}までの頁を入れてください。`;
+      if (!bad && readSec(num.value) !== sec) num.value = sec;
+      num.setAttribute('aria-invalid', String(bad !== ''));
+      error.hidden = ok && !bad;
+      result.hidden = !ok || bad !== '';
+      cite.parentElement.hidden = !ok || bad !== '';
+      if (!ok || bad) {
+        error.textContent = bad || `${lo}から${hi}までの頁を入れてください。`;
         return;
       }
       const s = sec && SECTIONS[sec - 1];
@@ -130,11 +144,12 @@ import css from './konkordanz.css?raw'
       if (q.get('p')) input.value = q.get('p');
       else input.value = String(limits()[0]);
     }
-    if (!q.get('p')) choose(q.get('sec') ?? '');
+    if (!q.get('p')) { num.value = q.get('sec') ?? ''; enter(); }
     form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
-    input.addEventListener('input', () => { sec = ''; render(); });
-    pick.addEventListener('change', () => { choose(pick.value); render(); });
+    input.addEventListener('input', () => { sec = ''; bad = ''; render(); });
+    num.addEventListener('input', () => { enter(); render(); });
     ed.addEventListener('change', () => {
+      bad = '';
       choose(sec);
       const [lo, hi] = limits();
       const p = input.valueAsNumber;
@@ -145,6 +160,7 @@ import css from './konkordanz.css?raw'
       const [lo, hi] = limits();
       input.value = String(Math.min(hi, Math.max(lo, (input.valueAsNumber || lo) + Number(b.dataset.step))));
       sec = '';
+      bad = '';
       render();
     });
     copy.addEventListener('click', async () => {

@@ -15,7 +15,9 @@
 .lu-konk button:disabled { opacity: .35; cursor: default; }
 .lu-konk :is(button, input, select):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .lu-konk .lu-range { font-size: .875rem; padding-block: .75rem; opacity: .75; }
-.lu-konk .lu-pick { flex-basis: 100%; justify-items: start; }
+.lu-konk .lu-pick { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; }
+.lu-konk input:disabled { opacity: .45; }
+.lu-konk input[aria-invalid=true] { outline: 2px solid currentColor; }
 .lu-konk .lu-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem; margin: 1.75rem 0 1.25rem; }
 .lu-konk .lu-result > div { border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding-top: .625rem; }
 .lu-konk .lu-result > div[data-source] { border-top: 3px solid currentColor; padding-top: calc(.625rem - 2px); }
@@ -26,3 +28,4 @@
 .lu-konk .lu-note { margin: .25rem 0 0; font-size: .8125rem; opacity: .75; }
 .lu-konk .lu-cite { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .lu-konk .lu-about { font-size: .8125rem; line-height: 1.7; opacity: .8; }
+.lu-konk .lu-error { margin: 1.25rem 0; }

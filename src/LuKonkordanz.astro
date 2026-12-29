@@ -30,9 +30,13 @@ import css from './konkordanz.css?raw'
       <button type="button" data-step="1" aria-label="次の頁">›</button>
     </span>
     <span class="lu-range" data-range></span>
-    <label class="lu-pick">節から引く
-      <select name="sec"><option value="">節を選ぶ</option></select>
-    </label>
+    <div class="lu-pick">
+      <label>節から引く
+        <select name="study"><option value="">研究などを選ぶ</option></select>
+      </label>
+      <label>§ <input name="sec" type="text" autocomplete="off" disabled /></label>
+      <span class="lu-range" data-sec-range></span>
+    </div>
   </form>
   <div aria-live="polite">
     <p class="lu-error" data-error hidden></p>
@@ -110,12 +114,27 @@ import css from './konkordanz.css?raw'
   const studyName = (x) => (STUDY[x[0]] ?? `第${x[0]}研究`);
   const secName = (x) => `${x[1] === 'e' ? '巻末' : studyName(x)} ${EXTRA[x[1]] ?? `§${x[1]}`}`;
 
+  // 打たれた節番号を読む。全角の数字や「§」が付いていてもよい
+  const readSec = (s) => s.normalize('NFKC').replace(/[§\s]/g, '').toLowerCase().replace(/^0+(?=\d)/, '');
+  // 有効な節番号を「§1–6, 8–45」の形にする
+  function secRange(secs) {
+    const runs = [];
+    for (const s of secs) {
+      const last = runs[runs.length - 1];
+      if (last && typeof s === 'number' && last[1] === s - 1) last[1] = s;
+      else runs.push([s, s]);
+    }
+    return `§${runs.map(([a, b]) => (a === b ? a : `${a}–${b}`)).join(', ')}`;
+  }
+
   function setup(root) {
     const $ = (s) => root.querySelector(s);
     const form = $('form');
     const ed = $('[name=ed]');
     const input = $('[name=p]');
-    const pick = $('[name=sec]');
+    const study = $('[name=study]'); // 値は研究（5 など）か、番号のない部分の節（2-c など）
+    const num = $('[name=sec]');
+    let bad = ''; // 節番号が無効なときの案内
     let sec = ''; // 節から引いているときの節（例 5-2）。頁から引いているときは空
     let kindNow = '';
     const error = $('[data-error]');
@@ -136,21 +155,45 @@ import css from './konkordanz.css?raw'
       sec = part ? key : '';
       if (part) input.value = String(findSec(part, EDITIONS[ed.value][0], key)[2]);
     }
-    // 版に合わせて節の一覧を作る
+    // 版に合わせて、研究と、節番号のない部分（Einleitung や付録）の一覧を作る
+    const all = () => EDITIONS[ed.value][1].flatMap((k) => DATA[k].sections[EDITIONS[ed.value][0]]);
+    const secsOf = (name) => all().filter((x) => String(x[0]) === name && !(x[1] in EXTRA)).map((x) => x[1]);
     function fillPick() {
-      const [kind, parts] = EDITIONS[ed.value];
-      kindNow = kind;
-      pick.length = 1;
-      pick.querySelectorAll('optgroup').forEach((g) => g.remove());
-      let group;
-      for (const x of parts.flatMap((k) => DATA[k].sections[kind])) {
-        if (group?.label !== studyName(x)) {
-          group = document.createElement('optgroup');
-          group.label = studyName(x);
-          pick.append(group);
-        }
-        group.append(new Option(secName(x), keyOf(x)));
+      const before = study.value;
+      kindNow = EDITIONS[ed.value][0];
+      study.length = 1;
+      for (const name of new Set(all().map((x) => String(x[0])))) {
+        study.append(new Option(studyName([name]), name));
+        for (const x of all()) if (String(x[0]) === name && x[1] in EXTRA) study.append(new Option(secName(x), keyOf(x)));
       }
+      study.value = before;
+      if (study.selectedIndex < 0) study.value = '';
+    }
+    // 打たれた番号の節に移る。なければ案内を出す
+    function enter() {
+      const s = readSec(num.value);
+      choose(s && `${study.value}-${s}`);
+      if (sec && !secsOf(study.value).some((x) => String(x) === s)) sec = '';
+      bad = s && !sec
+        ? `${studyName([study.value])}に §${s} はありません。この版で有効な番号は ${secRange(secsOf(study.value))} です。` : '';
+    }
+    // 研究と節番号の欄を、いまの状態に合わせる
+    function showPick() {
+      if (sec) {
+        const cut = sec.indexOf('-');
+        const special = sec.slice(cut + 1) in EXTRA;
+        study.value = special ? sec : sec.slice(0, cut);
+        if (special) num.value = '';
+        else if (readSec(num.value) !== sec.slice(cut + 1)) num.value = sec.slice(cut + 1);
+      } else if (!bad) {
+        num.value = '';
+        if (study.value.includes('-')) study.value = '';
+      }
+      const secs = secsOf(study.value);
+      num.disabled = secs.length === 0;
+      num.inputMode = secs.some((x) => typeof x === 'string') ? 'text' : 'numeric';
+      num.setAttribute('aria-invalid', String(bad !== ''));
+      $('[data-sec-range]').textContent = secs.length ? secRange(secs) : '';
     }
 
     function render(save = true) {
@@ -165,13 +208,13 @@ import css from './konkordanz.css?raw'
       const part = parts.find((k) => p >= DATA[k].ranges[kind][0] && p <= DATA[k].ranges[kind][1]);
       const ok = Number.isInteger(p) && part !== undefined;
       if (!ok) sec = '';
-      pick.value = sec;
+      showPick();
+      error.hidden = ok && !bad;
+      result.hidden = !ok || bad !== '';
+      cite.parentElement.hidden = !ok || bad !== '';
       const own = sec && findSec(part, kind, sec);
-      error.hidden = ok;
-      result.hidden = !ok;
-      cite.parentElement.hidden = !ok;
-      if (!ok || !part) {
-        error.textContent = `${lo}から${hi}までの頁を入れてください。`;
+      if (!ok || !part || bad) {
+        error.textContent = bad || `${lo}から${hi}までの頁を入れてください。`;
         return;
       }
       const text = {};
@@ -212,10 +255,22 @@ import css from './konkordanz.css?raw'
       else input.value = String(limits()[0]);
     }
     fillPick();
-    if (!q.get('p')) choose(q.get('sec') ?? '');
+    if (!q.get('p') && q.get('sec')) {
+      choose(q.get('sec'));
+      const [name, s] = q.get('sec').split('-');
+      study.value = name;
+      if (!sec && s && secsOf(name).length) { num.value = s; enter(); }
+      else if (study.selectedIndex < 0) study.value = '';
+    }
     form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
-    input.addEventListener('input', () => { sec = ''; render(); });
-    pick.addEventListener('change', () => { choose(pick.value); render(); });
+    input.addEventListener('input', () => { sec = ''; bad = ''; render(); });
+    study.addEventListener('change', () => {
+      bad = '';
+      num.value = '';
+      choose(study.value.includes('-') ? study.value : '');
+      render();
+    });
+    num.addEventListener('input', () => { enter(); render(); });
     ed.addEventListener('change', () => {
       // 節から引いているときは、新しい版の対応する節に移る
       const [kind, parts] = EDITIONS[ed.value];
@@ -223,6 +278,7 @@ import css from './konkordanz.css?raw'
       // 対応する節がないときは、頁の対応で移る
       const home = sec && !next && parts.find((k) => findSec(k, kindNow, sec));
       if (home) input.value = String(DATA[home].map[kindNow + kind][findSec(home, kindNow, sec)[2] - DATA[home].ranges[kindNow][0]][0]);
+      bad = '';
       fillPick();
       choose(next ? keyOf(next) : '');
       const [lo, hi] = limits();
@@ -234,6 +290,7 @@ import css from './konkordanz.css?raw'
       const [lo, hi] = limits();
       input.value = String(Math.min(hi, Math.max(lo, (input.valueAsNumber || lo) + Number(b.dataset.step))));
       sec = '';
+      bad = '';
       render();
     });
     copy.addEventListener('click', async () => {
