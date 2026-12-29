@@ -64,6 +64,7 @@ import css from './konkordanz.css?raw'
   <p class="lu-about">
     ページ番号から引いたときの研究と § は、それぞれの版で、表示したページにかかるものです。節から引いたときは、それぞれの版で、その節にあたる節の最初のページから最後のページまでを出します。§ の番号は版で違うことがあり、節から引くときの番号は B版と Hua のものです。A版の第5研究 §7 は B版で削られましたが、節から引けます。第3研究 §12 は A版と B版で別の節です。
     第6研究では、A版の §§11–15 と §15a が B版の §§10–15 にあたります（A版に §10 はありません）。Hua の § は B版と同じです。
+    巻末の Beilage は、中の番号（1–8）を節の番号として扱っています。
   </p>
   <noscript>このツールには JavaScript が必要です。</noscript>
 </section>
@@ -87,17 +88,17 @@ import css from './konkordanz.css?raw'
   const CITE = {
     I: ['LU I', 'B', 'Hua XVIII'], II1: ['LU II', 'B₁', 'Hua XIX/1'], II2: ['LU II', 'B₂', 'Hua XIX/2'],
   };
-  // sections は [研究, §, 最初の頁, 最後の頁]。研究は P（プロレゴメナ）、E（第II巻の緒論 Einleitung）、1–6。§ の 0 は各研究の緒論、a–e は付録
-  const STUDY = { P: 'プロレゴメナ', E: '第II巻 緒論' };
+  // sections は [研究, §, 最初の頁, 最後の頁]。研究は P（プロレゴメナ）、E（第II巻の緒論 Einleitung）、1–6、X（巻末の Beilage）。§ の 0 は各研究の緒論、a–d は付録
+  const STUDY = { P: 'プロレゴメナ', E: '第II巻 緒論', X: '巻末 Beilage' };
   const EXTRA = {
-    0: '緒論', a: 'Anhang（§26 の後）', b: 'Anhang（§61 の後）', c: 'Anhang（§39 の後）', d: 'Beilage（§21 の後）', e: 'Beilage',
+    0: '緒論', a: 'Anhang（§26 の後）', b: 'Anhang（§61 の後）', c: 'Anhang（§39 の後）', d: 'Beilage（§21 の後）',
   };
   // 頁の範囲にかかる研究と § を「第5研究 §2, 3」の形にする
   function sections(part, kind, a, b) {
     const groups = new Map();
     for (const [study, sec, from, to] of DATA[part].sections[kind]) {
       if (from > b || to < a) continue;
-      const name = sec === 'e' ? '巻末' : STUDY[study] ?? `第${study}研究`;
+      const name = STUDY[study] ?? `第${study}研究`;
       if (!groups.has(name)) groups.set(name, []);
       groups.get(name).push(sec);
     }
@@ -122,7 +123,7 @@ import css from './konkordanz.css?raw'
     return findSec(part, to, (from === 'A' ? A_TO_B : B_TO_A)[key] ?? key);
   }
   const studyName = (x) => (STUDY[x[0]] ?? `第${x[0]}研究`);
-  const secName = (x) => `${x[1] === 'e' ? '巻末' : studyName(x)} ${EXTRA[x[1]] ?? `§${x[1]}`}`;
+  const secName = (x) => `${studyName(x)} ${EXTRA[x[1]] ?? `§${x[1]}`}`;
 
   // 打たれた節番号を読む。全角の数字や「§」が付いていてもよい
   const readSec = (s) => s.normalize('NFKC').replace(/[§\s]/g, '').toLowerCase().replace(/^0+(?=\d)/, '');
@@ -155,7 +156,7 @@ import css from './konkordanz.css?raw'
     const form = $('form');
     const ed = $('[name=ed]');
     const input = $('[name=p]');
-    const study = $('[name=study]'); // 値は研究（5 など）か、番号のない部分の節（巻末 Beilage の 6-e）
+    const study = $('[name=study]'); // 値は研究（5 など）など
     const num = $('[name=sec]');
     let bad = ''; // 節番号が無効なときの案内
     let sec = ''; // 節から引いているときの節（例 5-2）。番号は上の欄の版のもの。頁から引いているときは空
@@ -183,9 +184,8 @@ import css from './konkordanz.css?raw'
     ]);
     const secsOf = (name) => LIST.filter((x) => String(x[0]) === name && !(x[1] in EXTRA)).map((x) => x[1]).sort((a, b) => a - b);
     const HINTS = { 3: '（§12 は B版・Hua のもの）', 5: '（§7 は A版だけ）', 6: '（B版・Hua の番号）' };
-    // 一覧には、研究などと巻末の Beilage だけを載せる
-    for (const name of 'PE123456') study.append(new Option(studyName([name]), name));
-    for (const x of LIST) if (x[1] === 'e') study.append(new Option(secName(x), keyOf(x)));
+    // 一覧には、番号のある部分だけを載せる
+    for (const name of 'PE123456X') study.append(new Option(studyName([name]), name));
 
     // いま引いている節を、節から引くときの番号に直す
     function listed() {
@@ -228,14 +228,10 @@ import css from './konkordanz.css?raw'
       if (sec) {
         const x = listed();
         const special = x[1] in EXTRA;
-        study.value = special ? keyOf(x) : String(x[0]);
-        if (study.selectedIndex < 0) study.value = '';
+        study.value = special ? '' : String(x[0]);
         if (special) num.value = '';
         else if (readSec(num.value) !== String(x[1])) num.value = String(x[1]);
-      } else if (!bad) {
-        num.value = '';
-        if (study.value.includes('-')) study.value = '';
-      }
+      } else if (!bad) num.value = '';
       const secs = secsOf(study.value);
       num.disabled = secs.length === 0;
       num.setAttribute('aria-invalid', String(bad !== ''));
@@ -309,7 +305,11 @@ import css from './konkordanz.css?raw'
       const kind = kindNow();
       const part = partOf(kind, key);
       const [name, s] = key.split('-');
-      if (part) goTo(part, kind, findSec(part, kind, key));
+      // 番号に分ける前のアドレス（6-e）は、Beilage の最初のページを開く
+      if (key === '6-e' && EDITIONS[ed.value][1].includes('II2')) {
+        study.value = 'X';
+        input.value = String(findSec('II2', kind, 'X-1')[2]);
+      } else if (part) goTo(part, kind, findSec(part, kind, key));
       else if (s && secsOf(name).length) { study.value = name; num.value = s; enter(); }
     }
     form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
@@ -317,7 +317,7 @@ import css from './konkordanz.css?raw'
     study.addEventListener('change', () => {
       bad = '';
       num.value = '';
-      choose(study.value.includes('-') ? study.value : '');
+      sec = '';
       render();
     });
     num.addEventListener('input', () => { enter(); render(); });
