@@ -6,22 +6,31 @@ import css from './konkordanz.css?raw'
 <style is:inline set:html={css}></style>
 <section class="lu-konk" data-ideen1-konk>
   <form class="lu-form">
-    <label>版
-      <select name="ed">
-        <option value="N" selected>Niemeyer 版（1913）</option>
-        <option value="H31">Husserliana III/1</option>
-      </select>
-    </label>
-    <label>頁 <input name="p" type="number" inputmode="numeric" value="91" required /></label>
-    <span class="lu-step">
-      <button type="button" data-step="-1" aria-label="前の頁">‹</button>
-      <button type="button" data-step="1" aria-label="次の頁">›</button>
-    </span>
-    <span class="lu-range" data-range></span>
-    <div class="lu-pick">
-      <label>節から引く（§） <input name="sec" type="text" inputmode="numeric" autocomplete="off" /></label>
-      <span class="lu-range" data-sec-range></span>
+    <div class="lu-block" role="group" aria-label="ページ番号から引く">
+      <p class="lu-title">ページ番号から引く</p>
+      <div class="lu-row">
+        <label>版
+          <select name="ed">
+            <option value="N" selected>Niemeyer 版（1913）</option>
+            <option value="H31">Husserliana III/1</option>
+          </select>
+        </label>
+        <label>ページ番号 <input name="p" type="number" inputmode="numeric" value="91" required /></label>
+        <span class="lu-step">
+          <button type="button" data-step="-1" aria-label="前のページ">‹</button>
+          <button type="button" data-step="1" aria-label="次のページ">›</button>
+        </span>
+        <span class="lu-range" data-range></span>
+      </div>
     </div>
+    <div class="lu-block" role="group" aria-label="節から引く">
+      <p class="lu-title">節から引く</p>
+      <div class="lu-row">
+        <label>§ <input name="sec" type="text" inputmode="numeric" autocomplete="off" /></label>
+        <span class="lu-range" data-sec-range></span>
+      </div>
+    </div>
+    <button type="button" class="lu-reset" data-reset>リセット</button>
   </form>
   <div aria-live="polite">
     <p class="lu-error" data-error hidden></p>
@@ -34,8 +43,8 @@ import css from './konkordanz.css?raw'
   </div>
   <p class="lu-cite"><output data-cite></output> <button type="button" data-copy>コピー</button></p>
   <p class="lu-about">
-    Hua III/1 の欄外にある原版の頁番号から作った対応です。節の範囲は、Hua III/1 の節の見出しの位置から割り出しました。どちらも OCR テキストから読み取ったもので、紙の版との全数照合はしていません。引用の前に原本で確かめてください。
-    第2版（1922年）の頁は1913年版と同じです（Hua III/1, S. 472 による）。第3版（1928年）は確かめていません。
+    Hua III/1 の欄外にある原版のページ番号から作った対応です。節の範囲は、Hua III/1 の節の見出しの位置から割り出しました。どちらも OCR テキストから読み取ったもので、紙の版との全数照合はしていません。引用の前に原本で確かめてください。
+    第2版（1922年）のページは1913年版と同じです（Hua III/1, S. 472 による）。第3版（1928年）は確かめていません。
   </p>
   <noscript>このツールには JavaScript が必要です。</noscript>
 </section>
@@ -119,18 +128,18 @@ import css from './konkordanz.css?raw'
       head.hidden = result.hidden;
       cite.parentElement.hidden = !ok || bad !== '';
       if (!ok || bad) {
-        error.textContent = bad || `${lo}から${hi}までの頁を入れてください。`;
+        error.textContent = bad || `${lo}から${hi}までのページ番号を入れてください。`;
         return;
       }
       const s = sec && SECTIONS[sec - 1];
       const hit = s ? { N: span(s[0], s[1]), H: span(s[2], s[3]), S: [sec] } : lookup(ed.value, p);
       const fromN = ed.value === 'N';
-      cell('N', `S. ${hit.N}`, fromN && !s ? '入力した頁' : '', fromN && !s);
-      cell('H', `S. ${hit.H}`, fromN || s ? '' : '入力した頁', !fromN && !s);
+      cell('N', `S. ${hit.N}`, fromN && !s ? '入力したページ番号' : '', fromN && !s);
+      cell('H', `S. ${hit.H}`, fromN || s ? '' : '入力したページ番号', !fromN && !s);
       const none = hit.S.length === 0;
       head.textContent = none ? '第1節より前' : `第${hit.S.join('・')}節`;
       cell('S', none ? 'なし' : `§${hit.S.join(', ')}`,
-        none ? '§1 より前の頁です' : s ? '選んだ節' : '入力した頁にかかる §', Boolean(s));
+        none ? '§1 より前のページです' : s ? '選んだ節' : '入力したページ番号にかかる §', Boolean(s));
       cite.textContent = `Ideen I, S. ${hit.N} (Hua III/1, S. ${hit.H})`;
       copy.textContent = 'コピー';
       if (save) {
@@ -170,6 +179,16 @@ import css from './konkordanz.css?raw'
     copy.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(cite.textContent ?? ''); copy.textContent = 'コピーしました'; }
       catch { getSelection()?.selectAllChildren(cite); copy.textContent = '選択しました'; }
+    });
+    // 入力をすべて初めの状態に戻し、アドレスの版・頁・節も消す
+    $('[data-reset]').addEventListener('click', () => {
+      form.reset();
+      sec = '';
+      bad = '';
+      render(false);
+      const url = new URL(location.href);
+      for (const k of ['ed', 'p', 'sec']) url.searchParams.delete(k);
+      try { history.replaceState(history.state, '', url); } catch { /* 埋め込み表示では省く */ }
     });
     render(false);
   }
