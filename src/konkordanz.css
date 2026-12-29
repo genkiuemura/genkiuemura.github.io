@@ -1,0 +1,28 @@
+/* 頁換算ツール（LuKonkordanz.astro と Ideen1Konkordanz.astro）の見た目。サイトの style.css より優先させるため、どれも .lu-konk から書く */
+.lu-konk { max-width: 44rem; font: inherit; color: inherit; }
+.lu-konk [hidden] { display: none !important; }
+.lu-konk .lu-form { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; }
+.lu-konk .lu-form label { display: grid; gap: .25rem; font-size: .875rem; min-width: 0; }
+.lu-konk .lu-form select, .lu-konk .lu-form input, .lu-konk button {
+  font: inherit; font-size: 1rem; color: inherit; background: transparent; box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 4px; padding: 0 .625rem; height: 2.875rem; line-height: 1.4;
+}
+.lu-konk .lu-form select { max-width: 100%; }
+.lu-konk .lu-form option, .lu-konk .lu-form optgroup { color: CanvasText; background: Canvas; }
+.lu-konk .lu-form input { width: 6rem; font-variant-numeric: tabular-nums; }
+.lu-konk .lu-step { display: flex; gap: .25rem; }
+.lu-konk button { cursor: pointer; min-width: 2.75rem; }
+.lu-konk button:disabled { opacity: .35; cursor: default; }
+.lu-konk :is(button, input, select):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.lu-konk .lu-range { font-size: .875rem; padding-block: .75rem; opacity: .75; }
+.lu-konk .lu-pick { flex-basis: 100%; justify-items: start; }
+.lu-konk .lu-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem; margin: 1.75rem 0 1.25rem; }
+.lu-konk .lu-result > div { border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding-top: .625rem; }
+.lu-konk .lu-result > div[data-source] { border-top: 3px solid currentColor; padding-top: calc(.625rem - 2px); }
+.lu-konk .lu-result dt { font-size: .875rem; }
+.lu-konk .lu-result dd { margin: .125rem 0 0; font-size: 1.625rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.lu-konk .lu-result > div[data-weak] dd { font-style: italic; }
+.lu-konk .lu-sec { margin: .25rem 0 0; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.lu-konk .lu-note { margin: .25rem 0 0; font-size: .8125rem; opacity: .75; }
+.lu-konk .lu-cite { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.lu-konk .lu-about { font-size: .8125rem; line-height: 1.7; opacity: .8; }

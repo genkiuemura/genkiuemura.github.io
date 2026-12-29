@@ -1,0 +1,164 @@
+---
+// 『イデーンＩ』Niemeyer 版（1913）・Husserliana III/1 頁換算。データは頁番号と節番号だけ（content/ideen1-konkordanz.json）。元の素材は 資料/頁換算/IdeenI/。
+import data from './content/ideen1-konkordanz.json'
+import css from './konkordanz.css?raw'
+---
+<style is:inline set:html={css}></style>
+<section class="lu-konk" data-ideen1-konk>
+  <form class="lu-form">
+    <label>版
+      <select name="ed">
+        <option value="N" selected>Niemeyer 版（1913）</option>
+        <option value="H31">Husserliana III/1</option>
+      </select>
+    </label>
+    <label>頁 <input name="p" type="number" inputmode="numeric" value="91" required /></label>
+    <span class="lu-step">
+      <button type="button" data-step="-1" aria-label="前の頁">‹</button>
+      <button type="button" data-step="1" aria-label="次の頁">›</button>
+    </span>
+    <span class="lu-range" data-range></span>
+    <label class="lu-pick">節から引く
+      <select name="sec"><option value="">節を選ぶ</option></select>
+    </label>
+  </form>
+  <div aria-live="polite">
+    <p class="lu-error" data-error hidden></p>
+    <dl class="lu-result" data-result>
+      <div data-cell="N"><dt>Niemeyer 版（1913）</dt><dd></dd><p class="lu-note"></p></div>
+      <div data-cell="H"><dt>Hua III/1</dt><dd></dd><p class="lu-note"></p></div>
+      <div data-cell="S"><dt>節</dt><dd></dd><p class="lu-note"></p></div>
+    </dl>
+  </div>
+  <p class="lu-cite"><output data-cite></output> <button type="button" data-copy>コピー</button></p>
+  <p class="lu-about">
+    Hua III/1 の欄外にある原版の頁番号から作った対応です。節の範囲は、Hua III/1 の節の見出しの位置から割り出しました。どちらも OCR テキストから読み取ったもので、紙の版との全数照合はしていません。引用の前に原本で確かめてください。
+    第2版（1922年）の頁は1913年版と同じです（Hua III/1, S. 472 による）。第3版（1928年）は確かめていません。
+  </p>
+  <noscript>このツールには JavaScript が必要です。</noscript>
+</section>
+
+<script is:inline type="application/json" data-ideen1-data set:html={JSON.stringify(data)}></script>
+<script is:inline>
+(() => {
+  // pages[i] は Niemeyer 版の (i+1) 頁に当たる [Hua の最初の頁, 最後の頁]
+  // sections[k] は §(k+1) の [Niemeyer 版の最初の頁, 最後の頁, Hua の最初の頁, 最後の頁]
+  const { pages: PAGES, sections: SECTIONS } = JSON.parse(document.querySelector('[data-ideen1-data]').textContent);
+  const LIMITS = { N: [1, PAGES.length], H31: [PAGES[0][0], PAGES[PAGES.length - 1][1]] };
+  const AT = { N: 0, H31: 2 };
+  const span = (a, b) => (a === b ? `${a}` : `${a}–${b}`);
+
+  // Hua から引くときは、その頁を含む Niemeyer 版の頁を集める
+  function lookup(ed, p) {
+    const ns = ed === 'N' ? [p] : PAGES.flatMap(([a, b], i) => (a <= p && p <= b ? [i + 1] : []));
+    return {
+      N: span(ns[0], ns[ns.length - 1]),
+      H: ed === 'N' ? span(PAGES[p - 1][0], PAGES[p - 1][1]) : `${p}`,
+      S: SECTIONS.flatMap((s, i) => (p >= s[AT[ed]] && p <= s[AT[ed] + 1] ? [i + 1] : [])),
+    };
+  }
+
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const form = $('form');
+    const ed = $('[name=ed]');
+    const input = $('[name=p]');
+    const pick = $('[name=sec]');
+    SECTIONS.forEach((_, i) => pick.append(new Option(`§${i + 1}`, String(i + 1))));
+    let sec = ''; // 節から引いているときの § の番号。頁から引いているときは空
+    const error = $('[data-error]');
+    const result = $('[data-result]');
+    const cite = $('[data-cite]');
+    const copy = $('[data-copy]');
+    const steps = [...root.querySelectorAll('[data-step]')];
+    const limits = () => LIMITS[ed.value];
+
+    function cell(key, text, note, source) {
+      const el = $(`[data-cell=${key}]`);
+      el.toggleAttribute('data-source', source);
+      el.querySelector('dd').textContent = text;
+      el.querySelector('.lu-note').textContent = note;
+    }
+
+    // 節を選び、頁の欄をその節の最初の頁にする
+    function choose(key) {
+      const s = /^\d+$/.test(key) ? SECTIONS[key - 1] : undefined;
+      sec = s ? String(Number(key)) : '';
+      if (s) input.value = String(s[AT[ed.value]]);
+    }
+
+    function render(save = true) {
+      const [lo, hi] = limits();
+      const p = input.valueAsNumber;
+      $('[data-range]').textContent = `S. ${lo}–${hi}`;
+      input.min = String(lo);
+      input.max = String(hi);
+      steps[0].disabled = !(p > lo);
+      steps[1].disabled = !(p < hi);
+      const ok = Number.isInteger(p) && p >= lo && p <= hi;
+      if (!ok) sec = '';
+      pick.value = sec;
+      error.hidden = ok;
+      result.hidden = !ok;
+      cite.parentElement.hidden = !ok;
+      if (!ok) {
+        error.textContent = `${lo}から${hi}までの頁を入れてください。`;
+        return;
+      }
+      const s = sec && SECTIONS[sec - 1];
+      const hit = s ? { N: span(s[0], s[1]), H: span(s[2], s[3]), S: [sec] } : lookup(ed.value, p);
+      const fromN = ed.value === 'N';
+      cell('N', `S. ${hit.N}`, fromN && !s ? '入力した頁' : '', fromN && !s);
+      cell('H', `S. ${hit.H}`, fromN || s ? '' : '入力した頁', !fromN && !s);
+      const none = hit.S.length === 0;
+      cell('S', none ? 'なし' : `§${hit.S.join(', ')}`,
+        none ? '§1 より前の頁です' : s ? '選んだ節' : '入力した頁にかかる §', Boolean(s));
+      cite.textContent = `Ideen I, S. ${hit.N} (Hua III/1, S. ${hit.H})`;
+      copy.textContent = 'コピー';
+      if (save) {
+        const url = new URL(location.href);
+        url.searchParams.set('ed', ed.value);
+        if (sec) { url.searchParams.delete('p'); url.searchParams.set('sec', sec); }
+        else { url.searchParams.delete('sec'); url.searchParams.set('p', String(p)); }
+        try { history.replaceState(history.state, '', url); } catch { /* 埋め込み表示では省く */ }
+      }
+    }
+
+    const q = new URLSearchParams(location.search);
+    if (Object.hasOwn(LIMITS, q.get('ed') ?? '') && (q.get('p') || q.get('sec'))) {
+      ed.value = q.get('ed');
+      if (q.get('p')) input.value = q.get('p');
+      else input.value = String(limits()[0]);
+    }
+    if (!q.get('p')) choose(q.get('sec') ?? '');
+    form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
+    input.addEventListener('input', () => { sec = ''; render(); });
+    pick.addEventListener('change', () => { choose(pick.value); render(); });
+    ed.addEventListener('change', () => {
+      choose(sec);
+      const [lo, hi] = limits();
+      const p = input.valueAsNumber;
+      if (!(p >= lo && p <= hi)) input.value = String(lo);
+      render();
+    });
+    for (const b of steps) b.addEventListener('click', () => {
+      const [lo, hi] = limits();
+      input.value = String(Math.min(hi, Math.max(lo, (input.valueAsNumber || lo) + Number(b.dataset.step))));
+      sec = '';
+      render();
+    });
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(cite.textContent ?? ''); copy.textContent = 'コピーしました'; }
+      catch { getSelection()?.selectAllChildren(cite); copy.textContent = '選択しました'; }
+    });
+    render(false);
+  }
+  // View Transitions を使うサイトでも、頁ごとに一度だけ初期化する
+  const init = () => document.querySelectorAll('[data-ideen1-konk]:not([data-ready])').forEach((el) => {
+    el.setAttribute('data-ready', '');
+    setup(el);
+  });
+  init();
+  document.addEventListener('astro:page-load', init);
+})();
+</script>

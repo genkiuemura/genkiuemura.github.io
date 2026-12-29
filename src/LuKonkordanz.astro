@@ -1,0 +1,253 @@
+---
+// 『論理学研究』A版・B版・Husserliana 頁換算。データは頁番号と節番号だけ（content/lu-konkordanz.json）。元の素材は 資料/頁換算/LU/。
+import data from './content/lu-konkordanz.json'
+import css from './konkordanz.css?raw'
+---
+<style is:inline set:html={css}></style>
+<section class="lu-konk" data-lu-konk>
+  <form class="lu-form">
+    <label>版
+      <select name="ed">
+        <optgroup label="A版（初版）">
+          <option value="A1">第I巻 プロレゴメナ（1900）</option>
+          <option value="A2" selected>第II巻 第1–6研究（1901）</option>
+        </optgroup>
+        <optgroup label="B版（第2版）">
+          <option value="B1">第I巻 プロレゴメナ（1913）</option>
+          <option value="B21">第II巻第1部 第1–5研究（1913）</option>
+          <option value="B22">第II巻第2部 第6研究（1921）</option>
+        </optgroup>
+        <optgroup label="Husserliana">
+          <option value="H18">XVIII プロレゴメナ</option>
+          <option value="H191">XIX/1 第1–5研究</option>
+          <option value="H192">XIX/2 第6研究</option>
+        </optgroup>
+      </select>
+    </label>
+    <label>頁 <input name="p" type="number" inputmode="numeric" value="325" required /></label>
+    <span class="lu-step">
+      <button type="button" data-step="-1" aria-label="前の頁">‹</button>
+      <button type="button" data-step="1" aria-label="次の頁">›</button>
+    </span>
+    <span class="lu-range" data-range></span>
+    <label class="lu-pick">節から引く
+      <select name="sec"><option value="">節を選ぶ</option></select>
+    </label>
+  </form>
+  <div aria-live="polite">
+    <p class="lu-error" data-error hidden></p>
+    <dl class="lu-result" data-result>
+      <div data-cell="A"><dt></dt><dd></dd><p class="lu-sec"></p><p class="lu-note"></p></div>
+      <div data-cell="B"><dt></dt><dd></dd><p class="lu-sec"></p><p class="lu-note"></p></div>
+      <div data-cell="H"><dt></dt><dd></dd><p class="lu-sec"></p><p class="lu-note"></p></div>
+    </dl>
+  </div>
+  <p class="lu-cite"><output data-cite></output> <button type="button" data-copy>コピー</button></p>
+  <p class="lu-about">
+    OCR テキストどうしの自動照合による対応で、紙の版とは未照合です。1頁ほどずれることがあります。引用の前に原本で確かめてください。
+    扉・序文・正誤表は対象外です。
+  </p>
+  <p class="lu-about">
+    頁から引いたときの研究と § は、それぞれの版で、表示した頁にかかるものです。節から引いたときは、それぞれの版で、その節にあたる節の最初の頁から最後の頁までを出します。§ の番号は版で違うことがあります。A版の第5研究 §7 は B版で削られ、第3研究 §12 は A版と B版で別の節です。
+    第6研究では、A版の §§11–15 と §15a が B版の §§10–15 にあたります（A版に §10 はありません）。Hua の § は B版と同じです。
+  </p>
+  <noscript>このツールには JavaScript が必要です。</noscript>
+</section>
+
+<script is:inline type="application/json" data-lu-data set:html={JSON.stringify(data)}></script>
+<script is:inline>
+(() => {
+  // 照合結果は [最初の頁, 最後の頁, 状態]（0 照合済み 1 一致が乏しい 2 一致なし）
+  const DATA = JSON.parse(document.querySelector('[data-lu-data]').textContent);
+  const KINDS = ['A', 'B', 'H'];
+  const EDITIONS = {
+    A1: ['A', ['I']], A2: ['A', ['II1', 'II2']],
+    B1: ['B', ['I']], B21: ['B', ['II1']], B22: ['B', ['II2']],
+    H18: ['H', ['I']], H191: ['H', ['II1']], H192: ['H', ['II2']],
+  };
+  const NAMES = {
+    I: { A: 'A版 I（1900）', B: 'B版 I（1913）', H: 'Hua XVIII' },
+    II1: { A: 'A版 II（1901）', B: 'B版 II/1（1913）', H: 'Hua XIX/1' },
+    II2: { A: 'A版 II（1901）', B: 'B版 II/2（1921）', H: 'Hua XIX/2' },
+  };
+  const CITE = {
+    I: ['LU I', 'B', 'Hua XVIII'], II1: ['LU II', 'B₁', 'Hua XIX/1'], II2: ['LU II', 'B₂', 'Hua XIX/2'],
+  };
+  // sections は [研究, §, 最初の頁, 最後の頁]。研究は P（プロレゴメナ）、E（第II巻の Einleitung）、1–6。§ の 0 は Einleitung、a–e は付録
+  const STUDY = { P: 'プロレゴメナ', E: '第II巻 Einleitung' };
+  const EXTRA = {
+    0: 'Einleitung', a: 'Anhang（§26 の後）', b: 'Anhang（§61 の後）', c: 'Anhang（§39 の後）', d: 'Beilage（§21 の後）', e: 'Beilage',
+  };
+  // 頁の範囲にかかる研究と § を「第5研究 §2, 3」の形にする
+  function sections(part, kind, a, b) {
+    const groups = new Map();
+    for (const [study, sec, from, to] of DATA[part].sections[kind]) {
+      if (from > b || to < a) continue;
+      const name = sec === 'e' ? '巻末' : STUDY[study] ?? `第${study}研究`;
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(sec);
+    }
+    return [...groups].map(([name, secs]) => {
+      // 本文の順に、続く § は「§2, 3」とまとめ、Einleitung や付録は「、」で区切る
+      const out = secs.map((s, i) => (s in EXTRA ? EXTRA[s] : i && !(secs[i - 1] in EXTRA) ? `, ${s}` : `§${s}`));
+      return `${name} ${out.join('、').replaceAll('、, ', ', ')}`;
+    }).join('／');
+  }
+  const NOTES = ['', '一致する文が少ない頁です', '一致する文がなく、前後の頁からの推定です'];
+
+  // A版と B版（Hua の § は B版と同じ）で番号の違う節。第5研究 A §7 は B になく、第3研究 §12 は別の節なので、対応を持たない
+  const A_TO_B = { '6-11': '6-10', '6-12': '6-11', '6-13': '6-12', '6-14': '6-13', '6-15': '6-14', '6-15a': '6-15' };
+  const B_TO_A = Object.fromEntries(Object.entries(A_TO_B).map(([a, b]) => [b, a]));
+  const ALONE = ['5-7', '3-12'];
+  const keyOf = ([study, s]) => `${study}-${s}`;
+  const findSec = (part, kind, key) => DATA[part].sections[kind].find((x) => keyOf(x) === key);
+  // ある版の節に当たる、別の版の節
+  function counterpart(part, from, to, key) {
+    if ((from === 'A') === (to === 'A')) return findSec(part, to, key);
+    if (ALONE.includes(key)) return undefined;
+    return findSec(part, to, (from === 'A' ? A_TO_B : B_TO_A)[key] ?? key);
+  }
+  const studyName = (x) => (STUDY[x[0]] ?? `第${x[0]}研究`);
+  const secName = (x) => `${x[1] === 'e' ? '巻末' : studyName(x)} ${EXTRA[x[1]] ?? `§${x[1]}`}`;
+
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const form = $('form');
+    const ed = $('[name=ed]');
+    const input = $('[name=p]');
+    const pick = $('[name=sec]');
+    let sec = ''; // 節から引いているときの節（例 5-2）。頁から引いているときは空
+    let kindNow = '';
+    const error = $('[data-error]');
+    const result = $('[data-result]');
+    const cite = $('[data-cite]');
+    const copy = $('[data-copy]');
+    const steps = [...root.querySelectorAll('[data-step]')];
+
+    const limits = () => {
+      const [kind, parts] = EDITIONS[ed.value];
+      return [DATA[parts[0]].ranges[kind][0], DATA[parts[parts.length - 1]].ranges[kind][1]];
+    };
+
+    const partOf = (key) => EDITIONS[ed.value][1].find((k) => findSec(k, EDITIONS[ed.value][0], key));
+    // 節を選び、頁の欄をその節の最初の頁にする
+    function choose(key) {
+      const part = key && partOf(key);
+      sec = part ? key : '';
+      if (part) input.value = String(findSec(part, EDITIONS[ed.value][0], key)[2]);
+    }
+    // 版に合わせて節の一覧を作る
+    function fillPick() {
+      const [kind, parts] = EDITIONS[ed.value];
+      kindNow = kind;
+      pick.length = 1;
+      pick.querySelectorAll('optgroup').forEach((g) => g.remove());
+      let group;
+      for (const x of parts.flatMap((k) => DATA[k].sections[kind])) {
+        if (group?.label !== studyName(x)) {
+          group = document.createElement('optgroup');
+          group.label = studyName(x);
+          pick.append(group);
+        }
+        group.append(new Option(secName(x), keyOf(x)));
+      }
+    }
+
+    function render(save = true) {
+      const [kind, parts] = EDITIONS[ed.value];
+      const [lo, hi] = limits();
+      const p = input.valueAsNumber;
+      $('[data-range]').textContent = `S. ${lo}–${hi}`;
+      input.min = String(lo);
+      input.max = String(hi);
+      steps[0].disabled = !(p > lo);
+      steps[1].disabled = !(p < hi);
+      const part = parts.find((k) => p >= DATA[k].ranges[kind][0] && p <= DATA[k].ranges[kind][1]);
+      const ok = Number.isInteger(p) && part !== undefined;
+      if (!ok) sec = '';
+      pick.value = sec;
+      const own = sec && findSec(part, kind, sec);
+      error.hidden = ok;
+      result.hidden = !ok;
+      cite.parentElement.hidden = !ok;
+      if (!ok || !part) {
+        error.textContent = `${lo}から${hi}までの頁を入れてください。`;
+        return;
+      }
+      const text = {};
+      for (const k of KINDS) {
+        const to = (n) => (k === kind ? [n, n, 0] : DATA[part].map[kind + k][n - DATA[part].ranges[kind][0]]);
+        const same = own && counterpart(part, kind, k, sec);
+        const ends = own && [to(own[2]), to(own[3])];
+        const hit = same ? [same[2], same[3], 0]
+          : own ? [ends[0][0], ends[1][1], Math.max(ends[0][2], ends[1][2])]
+          : to(p);
+        const pages = hit[0] === hit[1] ? `${hit[0]}` : `${hit[0]}–${hit[1]}`;
+        text[k] = (hit[2] ? 'ca. ' : '') + pages;
+        const cell = $(`[data-cell=${k}]`);
+        cell.toggleAttribute('data-source', k === kind);
+        cell.toggleAttribute('data-weak', hit[2] > 0);
+        cell.querySelector('dt').textContent = NAMES[part][k];
+        cell.querySelector('dd').textContent = `S. ${text[k]}`;
+        cell.querySelector('.lu-sec').textContent = same ? secName(same) : sections(part, k, hit[0], hit[1]);
+        cell.querySelector('.lu-note').textContent = k === kind ? (own ? '選んだ節' : '入力した頁')
+          : own && !same ? '対応する節がないので、頁の対応から出しています' : NOTES[hit[2]];
+      }
+      const [work, b, hua] = CITE[part];
+      cite.textContent = `${work}, A ${text.A} / ${b} ${text.B} (${hua}, S. ${text.H})`;
+      copy.textContent = 'コピー';
+      if (save) {
+        const url = new URL(location.href);
+        url.searchParams.set('ed', ed.value);
+        if (sec) { url.searchParams.delete('p'); url.searchParams.set('sec', sec); }
+        else { url.searchParams.delete('sec'); url.searchParams.set('p', String(p)); }
+        try { history.replaceState(history.state, '', url); } catch { /* 埋め込み表示では省く */ }
+      }
+    }
+
+    const q = new URLSearchParams(location.search);
+    if (Object.hasOwn(EDITIONS, q.get('ed') ?? '') && (q.get('p') || q.get('sec'))) {
+      ed.value = q.get('ed');
+      if (q.get('p')) input.value = q.get('p');
+      else input.value = String(limits()[0]);
+    }
+    fillPick();
+    if (!q.get('p')) choose(q.get('sec') ?? '');
+    form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
+    input.addEventListener('input', () => { sec = ''; render(); });
+    pick.addEventListener('change', () => { choose(pick.value); render(); });
+    ed.addEventListener('change', () => {
+      // 節から引いているときは、新しい版の対応する節に移る
+      const [kind, parts] = EDITIONS[ed.value];
+      const next = sec && parts.map((k) => counterpart(k, kindNow, kind, sec)).find(Boolean);
+      // 対応する節がないときは、頁の対応で移る
+      const home = sec && !next && parts.find((k) => findSec(k, kindNow, sec));
+      if (home) input.value = String(DATA[home].map[kindNow + kind][findSec(home, kindNow, sec)[2] - DATA[home].ranges[kindNow][0]][0]);
+      fillPick();
+      choose(next ? keyOf(next) : '');
+      const [lo, hi] = limits();
+      const p = input.valueAsNumber;
+      if (!(p >= lo && p <= hi)) input.value = String(lo);
+      render();
+    });
+    for (const b of steps) b.addEventListener('click', () => {
+      const [lo, hi] = limits();
+      input.value = String(Math.min(hi, Math.max(lo, (input.valueAsNumber || lo) + Number(b.dataset.step))));
+      sec = '';
+      render();
+    });
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(cite.textContent ?? ''); copy.textContent = 'コピーしました'; }
+      catch { getSelection()?.selectAllChildren(cite); copy.textContent = '選択しました'; }
+    });
+    render(false);
+  }
+  // View Transitions を使うサイトでも、頁ごとに一度だけ初期化する
+  const init = () => document.querySelectorAll('[data-lu-konk]:not([data-ready])').forEach((el) => {
+    el.setAttribute('data-ready', '');
+    setup(el);
+  });
+  init();
+  document.addEventListener('astro:page-load', init);
+})();
+</script>
