@@ -244,3 +244,7 @@ p .tag{margin:0 .2em}
 /* 狭い画面で、ゼミ資料の番号が二行に割れないように */
 .chapter em{white-space:nowrap;flex-shrink:0}
 /* トップページの見出しに添える英語（Selected Books、What’s New）は、名前と同じサンセリフの立体 */.head em{font-family:var(--name-font);font-style:normal;font-weight:400;font-size:15px;letter-spacing:.02em}@media(max-width:760px){.head em{font-size:13px}}
+/* 見出しの数字は、トップページと同じサンセリフの立体。数字だけを差し替える書体を、見出しの書体の先頭に置く */
+@font-face{font-family:HeadNum;src:local("Avenir Next Medium"),local("AvenirNext-Medium"),local("Avenir Medium"),local("Segoe UI"),local("Helvetica Neue"),local("Arial");unicode-range:U+30-39}
+h1,h2,h3,h4{font-family:HeadNum,"Times New Roman",Times,"Yu Mincho",YuMincho,"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+.chapter em{font-family:var(--name-font);font-style:normal;font-weight:400;font-size:21px}
