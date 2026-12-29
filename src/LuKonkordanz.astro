@@ -32,7 +32,15 @@ import css from './konkordanz.css?raw'
     <span class="lu-range" data-range></span>
     <div class="lu-pick">
       <label>節から引く
-        <select name="study"><option value="">研究などを選ぶ</option></select>
+        <select name="kind">
+          <option value="">版を選ぶ</option>
+          <option value="A">A版（初版）</option>
+          <option value="B">B版（第2版）</option>
+          <option value="H">Husserliana</option>
+        </select>
+      </label>
+      <label>研究など
+        <select name="study" disabled><option value="">選ぶ</option></select>
       </label>
       <label>§ <input name="sec" type="text" autocomplete="off" disabled /></label>
       <span class="lu-range" data-sec-range></span>
@@ -78,10 +86,10 @@ import css from './konkordanz.css?raw'
   const CITE = {
     I: ['LU I', 'B', 'Hua XVIII'], II1: ['LU II', 'B₁', 'Hua XIX/1'], II2: ['LU II', 'B₂', 'Hua XIX/2'],
   };
-  // sections は [研究, §, 最初の頁, 最後の頁]。研究は P（プロレゴメナ）、E（第II巻の Einleitung）、1–6。§ の 0 は Einleitung、a–e は付録
-  const STUDY = { P: 'プロレゴメナ', E: '第II巻 Einleitung' };
+  // sections は [研究, §, 最初の頁, 最後の頁]。研究は P（プロレゴメナ）、E（第II巻の緒論 Einleitung）、1–6。§ の 0 は各研究の緒論、a–e は付録
+  const STUDY = { P: 'プロレゴメナ', E: '第II巻 緒論' };
   const EXTRA = {
-    0: 'Einleitung', a: 'Anhang（§26 の後）', b: 'Anhang（§61 の後）', c: 'Anhang（§39 の後）', d: 'Beilage（§21 の後）', e: 'Beilage',
+    0: '緒論', a: 'Anhang（§26 の後）', b: 'Anhang（§61 の後）', c: 'Anhang（§39 の後）', d: 'Beilage（§21 の後）', e: 'Beilage',
   };
   // 頁の範囲にかかる研究と § を「第5研究 §2, 3」の形にする
   function sections(part, kind, a, b) {
@@ -93,7 +101,7 @@ import css from './konkordanz.css?raw'
       groups.get(name).push(sec);
     }
     return [...groups].map(([name, secs]) => {
-      // 本文の順に、続く § は「§2, 3」とまとめ、Einleitung や付録は「、」で区切る
+      // 本文の順に、続く § は「§2, 3」とまとめ、緒論や付録は「、」で区切る
       const out = secs.map((s, i) => (s in EXTRA ? EXTRA[s] : i && !(secs[i - 1] in EXTRA) ? `, ${s}` : `§${s}`));
       return `${name} ${out.join('、').replaceAll('、, ', ', ')}`;
     }).join('／');
@@ -146,11 +154,11 @@ import css from './konkordanz.css?raw'
     const form = $('form');
     const ed = $('[name=ed]');
     const input = $('[name=p]');
+    const kindSel = $('[name=kind]'); // 節から引くときの版（A・B・H）
     const study = $('[name=study]'); // 値は研究（5 など）か、番号のない部分の節（2-c など）
     const num = $('[name=sec]');
     let bad = ''; // 節番号が無効なときの案内
     let sec = ''; // 節から引いているときの節（例 5-2）。頁から引いているときは空
-    let kindNow = '';
     const error = $('[data-error]');
     const result = $('[data-result]');
     const head = $('[data-head]');
@@ -163,26 +171,45 @@ import css from './konkordanz.css?raw'
       return [DATA[parts[0]].ranges[kind][0], DATA[parts[parts.length - 1]].ranges[kind][1]];
     };
 
-    const partOf = (key) => EDITIONS[ed.value][1].find((k) => findSec(k, EDITIONS[ed.value][0], key));
-    // 節を選び、頁の欄をその節の最初の頁にする
+    const PARTS = Object.keys(DATA);
+    const kindNow = () => EDITIONS[ed.value][0];
+    const partOf = (kind, key) => PARTS.find((k) => findSec(k, kind, key));
+    const edOf = (kind, part) => Object.keys(EDITIONS).find((v) => EDITIONS[v][0] === kind && EDITIONS[v][1].includes(part));
+    // 節を選び、上の版と頁の欄を、その節のある巻と最初の頁にする
     function choose(key) {
-      const part = key && partOf(key);
+      const part = key && partOf(kindSel.value, key);
       sec = part ? key : '';
-      if (part) input.value = String(findSec(part, EDITIONS[ed.value][0], key)[2]);
+      if (!part) return;
+      ed.value = edOf(kindSel.value, part);
+      input.value = String(findSec(part, kindSel.value, key)[2]);
     }
-    // 版に合わせて、研究と、節番号のない部分（Einleitung や付録）の一覧を作る
-    const all = () => EDITIONS[ed.value][1].flatMap((k) => DATA[k].sections[EDITIONS[ed.value][0]]);
+    // 選んだ版に合わせて、研究と、節番号のない部分（各研究の緒論と Beilage）の一覧を作る。Anhang（a–c）は載せない
+    const all = () => (kindSel.value ? PARTS.flatMap((k) => DATA[k].sections[kindSel.value]) : []);
     const secsOf = (name) => all().filter((x) => String(x[0]) === name && !(x[1] in EXTRA)).map((x) => x[1]);
     function fillPick() {
       const before = study.value;
-      kindNow = EDITIONS[ed.value][0];
       study.length = 1;
-      for (const name of new Set(all().map((x) => String(x[0])))) {
+      for (const name of new Set(all().map((x) => String(x[0])).sort((a, b) => 'PE123456'.indexOf(a) - 'PE123456'.indexOf(b)))) {
         study.append(new Option(studyName([name]), name));
-        for (const x of all()) if (String(x[0]) === name && x[1] in EXTRA) study.append(new Option(secName(x), keyOf(x)));
+        for (const x of all()) if (String(x[0]) === name && x[1] in EXTRA && !'abc'.includes(x[1])) study.append(new Option(secName(x), keyOf(x)));
       }
+      study.disabled = !kindSel.value;
       study.value = before;
       if (study.selectedIndex < 0) study.value = '';
+    }
+    // 節から引いているときに版を変えたら、新しい版の対応する節に移る。なければ頁の対応で移る
+    function carry(from, to) {
+      const part = partOf(from, sec);
+      const next = counterpart(part, from, to, sec);
+      const start = findSec(part, from, sec)[2];
+      kindSel.value = to;
+      fillPick();
+      if (next) choose(keyOf(next));
+      else {
+        sec = '';
+        ed.value = edOf(to, part);
+        input.value = String(DATA[part].map[from + to][start - DATA[part].ranges[from][0]][0]);
+      }
     }
     // 打たれた番号の節に移る。なければ案内を出す
     function enter() {
@@ -198,6 +225,7 @@ import css from './konkordanz.css?raw'
         const cut = sec.indexOf('-');
         const special = sec.slice(cut + 1) in EXTRA;
         study.value = special ? sec : sec.slice(0, cut);
+        if (study.selectedIndex < 0) study.value = '';
         if (special) num.value = '';
         else if (readSec(num.value) !== sec.slice(cut + 1)) num.value = sec.slice(cut + 1);
       } else if (!bad) {
@@ -271,16 +299,26 @@ import css from './konkordanz.css?raw'
       if (q.get('p')) input.value = q.get('p');
       else input.value = String(limits()[0]);
     }
-    fillPick();
     if (!q.get('p') && q.get('sec')) {
+      kindSel.value = kindNow();
+      fillPick();
       choose(q.get('sec'));
       const [name, s] = q.get('sec').split('-');
-      study.value = name;
-      if (!sec && s && secsOf(name).length) { num.value = s; enter(); }
-      else if (study.selectedIndex < 0) study.value = '';
+      if (!sec && s && secsOf(name).length) { study.value = name; num.value = s; enter(); }
     }
     form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
     input.addEventListener('input', () => { sec = ''; bad = ''; render(); });
+    kindSel.addEventListener('change', () => {
+      const to = kindSel.value;
+      if (sec && to) carry(kindNow(), to);
+      else {
+        sec = '';
+        fillPick();
+        if (bad && study.value) enter();
+        else bad = '';
+      }
+      render();
+    });
     study.addEventListener('change', () => {
       bad = '';
       num.value = '';
@@ -289,15 +327,15 @@ import css from './konkordanz.css?raw'
     });
     num.addEventListener('input', () => { enter(); render(); });
     ed.addEventListener('change', () => {
-      // 節から引いているときは、新しい版の対応する節に移る
-      const [kind, parts] = EDITIONS[ed.value];
-      const next = sec && parts.map((k) => counterpart(k, kindNow, kind, sec)).find(Boolean);
-      // 対応する節がないときは、頁の対応で移る
-      const home = sec && !next && parts.find((k) => findSec(k, kindNow, sec));
-      if (home) input.value = String(DATA[home].map[kindNow + kind][findSec(home, kindNow, sec)[2] - DATA[home].ranges[kindNow][0]][0]);
+      const [to, parts] = EDITIONS[ed.value];
+      const from = kindSel.value;
       bad = '';
-      fillPick();
-      choose(next ? keyOf(next) : '');
+      // 節から引いているときは、同じ部分（巻）を含む版に変えたときだけ、対応する節に移る
+      if (sec && parts.includes(partOf(from, sec))) carry(from, to);
+      else {
+        sec = '';
+        if (from) { kindSel.value = to; fillPick(); }
+      }
       const [lo, hi] = limits();
       const p = input.valueAsNumber;
       if (!(p >= lo && p <= hi)) input.value = String(lo);
