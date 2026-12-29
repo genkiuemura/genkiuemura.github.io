@@ -40,6 +40,7 @@ import css from './konkordanz.css?raw'
   </form>
   <div aria-live="polite">
     <p class="lu-error" data-error hidden></p>
+    <p class="lu-head" data-head></p>
     <dl class="lu-result" data-result>
       <div data-cell="A"><dt></dt><dd></dd><p class="lu-sec"></p><p class="lu-note"></p></div>
       <div data-cell="B"><dt></dt><dd></dd><p class="lu-sec"></p><p class="lu-note"></p></div>
@@ -127,6 +128,19 @@ import css from './konkordanz.css?raw'
     return `§${runs.map(([a, b]) => (a === b ? a : `${a}–${b}`)).join(', ')}`;
   }
 
+  // 大きく出す見出し。「第2研究第36・37節」の形にする
+  function heading(list) {
+    const groups = new Map();
+    for (const x of list) {
+      const plain = !(x[1] in EXTRA);
+      const key = plain ? studyName(x) : secName(x);
+      if (!groups.has(key)) groups.set(key, []);
+      if (plain) groups.get(key).push(x[1]);
+    }
+    return [...groups].map(([name, secs]) =>
+      (secs.length ? `${name}${/[a-z]$/.test(name) ? ' ' : ''}第${secs.join('・')}節` : name)).join('／');
+  }
+
   function setup(root) {
     const $ = (s) => root.querySelector(s);
     const form = $('form');
@@ -139,6 +153,7 @@ import css from './konkordanz.css?raw'
     let kindNow = '';
     const error = $('[data-error]');
     const result = $('[data-result]');
+    const head = $('[data-head]');
     const cite = $('[data-cite]');
     const copy = $('[data-copy]');
     const steps = [...root.querySelectorAll('[data-step]')];
@@ -211,12 +226,14 @@ import css from './konkordanz.css?raw'
       showPick();
       error.hidden = ok && !bad;
       result.hidden = !ok || bad !== '';
+      head.hidden = result.hidden;
       cite.parentElement.hidden = !ok || bad !== '';
       const own = sec && findSec(part, kind, sec);
       if (!ok || !part || bad) {
         error.textContent = bad || `${lo}から${hi}までの頁を入れてください。`;
         return;
       }
+      head.textContent = heading(own ? [own] : DATA[part].sections[kind].filter((x) => x[2] <= p && p <= x[3]));
       const text = {};
       for (const k of KINDS) {
         const to = (n) => (k === kind ? [n, n, 0] : DATA[part].map[kind + k][n - DATA[part].ranges[kind][0]]);
