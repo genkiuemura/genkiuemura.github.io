@@ -3,7 +3,7 @@ import Bibliography from '../Bibliography.astro'
 import LuKonkordanz from '../LuKonkordanz.astro'
 import Ideen1Konkordanz from '../Ideen1Konkordanz.astro'
 import { lists } from '../bibliographies'
-import posts from '../content/journal.json'
+import posts from '../journal'
 import works from '../content/works.json'
 import { html, inline, doc, titled, section, info } from '../text'
 import css from '../style.css?raw'
@@ -205,7 +205,7 @@ apply(false)
 {post&&<>
 <div class="diary-tags">{post.tags.map(tag=><a href={journal+'?tag='+encodeURIComponent(tag)}>{tag}</a>)}</div>
 <article class="diary-body" set:html={post.body}/>
-<div class="diary-end"><a href={journal}>研究日誌の一覧</a><a href={'https://uemurag.hatenablog.jp/entry/'+post.path}>はてなブログの元記事 ↗</a></div>
+<div class="diary-end"><a href={journal}>研究日誌の一覧</a>{post.path&&<a href={'https://uemurag.hatenablog.jp/entry/'+post.path}>はてなブログの元記事 ↗</a>}</div>
 <div class="neighbors">{[position+1,position-1].map((i,k)=>posts[i]?<a href={postLink(posts[i])}><small>{k?'新しい記事 →':'← 古い記事'}</small>{posts[i].title}</a>:<span/>)}</div>
 </>}
 {id==='research'&&<>{toc.length>0&&<details class="phen-toc"><summary>目次</summary><ol class="plain">{toc.map(h=><li><a href={'#'+h.id} set:html={h.t}/></li>)}</ol></details>}<article set:html={longHtml}/></>}
