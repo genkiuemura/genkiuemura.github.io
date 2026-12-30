@@ -123,7 +123,8 @@ import css from './konkordanz.css?raw'
       if (!ok) sec = '';
       if (!bad && readSec(num.value) !== sec) num.value = sec;
       num.setAttribute('aria-invalid', String(bad !== ''));
-      error.hidden = ok && !bad;
+      // 頁の欄が空のときは、案内を出さずに待つ
+      error.hidden = !bad && (ok || input.value === '');
       result.hidden = !ok || bad !== '';
       head.hidden = result.hidden;
       cite.parentElement.hidden = !ok || bad !== '';
@@ -166,7 +167,7 @@ import css from './konkordanz.css?raw'
       choose(sec);
       const [lo, hi] = limits();
       const p = input.valueAsNumber;
-      if (!(p >= lo && p <= hi)) input.value = String(lo);
+      if (input.value !== '' && !(p >= lo && p <= hi)) input.value = String(lo);
       render();
     });
     for (const b of steps) b.addEventListener('click', () => {
@@ -180,9 +181,10 @@ import css from './konkordanz.css?raw'
       try { await navigator.clipboard.writeText(cite.textContent ?? ''); copy.textContent = 'コピーしました'; }
       catch { getSelection()?.selectAllChildren(cite); copy.textContent = '選択しました'; }
     });
-    // 入力をすべて初めの状態に戻し、アドレスの版・頁・節も消す
+    // 版は初めの選択に戻して入力欄は空にし、アドレスの版・頁・節も消す
     $('[data-reset]').addEventListener('click', () => {
       form.reset();
+      input.value = '';
       sec = '';
       bad = '';
       render(false);
