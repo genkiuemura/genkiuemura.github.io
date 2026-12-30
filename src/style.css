@@ -33,7 +33,7 @@ header,footer,.hero{border-bottom:1px solid var(--line)}.bar,.brand,nav,.head,.b
 .eyebrow{font:600 11px/1.6 var(--sans);letter-spacing:.19em;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:13px}.eyebrow:before{content:'';width:29px;height:1px;background:currentColor}
 h1,h2,h3{font-weight:500;line-height:1.5}.plate{position:absolute;z-index:1;left:max(8%,calc((100% - 1190px)/2));top:min(3.1vw,54px);color:#fff;text-shadow:0 0 .22em rgba(8,34,52,.38)}.plate h1{font-size:var(--name);letter-spacing:.03em;word-spacing:.02em;margin:0;line-height:1.2}/* 漢字の名前と左右の端がそろう大きさ。書体を替えたら測り直す */.roman{font-family:var(--name-font);font-size:calc(var(--name)*0.5965);margin:-.1em 0 0;white-space:nowrap;line-height:1.2;letter-spacing:.02em}
 .aff{margin:0 0 2px;font:500 15px/1.7 var(--sans);letter-spacing:.02em}.head a,.text{border-bottom:1px solid var(--edge);padding-bottom:3px}
-.section{padding:54px 0 68px}.head{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:32px}h2{font-size:28px;letter-spacing:.055em}em{font-size:17px;letter-spacing:.015em;color:var(--red);margin-left:14px}
+.section{padding:54px 0 68px}.head{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:32px}h2{font-size:28px;letter-spacing:.055em}.head em,.chapter em{font-size:17px;letter-spacing:.015em;color:var(--red);margin-left:14px}
 
 .books{display:grid;grid-template-columns:repeat(3,1fr);gap:3%}
 .book{display:block;position:relative;padding:0 24px 0 0}
